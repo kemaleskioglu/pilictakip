@@ -1,0 +1,1883 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2f5d50">
+<title>KümesTakip · Deneme</title>
+<link rel="manifest" href="/pilictakip/manifest.json">
+<link rel="icon" href="/pilictakip/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/pilictakip/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KümesTakip">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: saha aracı — üstte deneme şeridi, ortada tek görünüm, telefonda altta sekme çubuğu; masaüstünde sekmeler üstte */
+:root{
+  --bg:#f1f2ee; --surface:#ffffff; --sunk:#ebece6; --line:#d6d8d0; --fg:#1a1f1c; --muted:#5a615b;
+  --accent:#2f5d50; --accent-fg:#ffffff; --accent-soft:#e2eae6;
+  --at:#b07a00; --at-soft:#f7ecd0; --rs:#2a62b8; --rs-soft:#dde7f7;
+  --ok:#2e7d3e; --warn:#a35f00; --bad:#b3261e; --warn-soft:#fbeed9; --bad-soft:#f9e1df;
+  --body:"Public Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --brand:"Bricolage Grotesque","Public Sans",system-ui,sans-serif;
+  --r:6px;
+  --sky:#e2ece6; --topbg:rgba(243,245,242,.9);
+  --pattern:none;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111613; --surface:#18201b; --sunk:#202a23; --line:#2f3b33; --fg:#e6ece7; --muted:#a2b0a6;
+  --accent:#7fb8a3; --accent-fg:#0f1714; --accent-soft:#1f2f29;
+  --at:#e7b23a; --at-soft:#3a2f14; --rs:#7aa7f0; --rs-soft:#1c2a42;
+  --ok:#6cc27a; --warn:#e5a54a; --bad:#f08a80; --warn-soft:#3a2c14; --bad-soft:#3d1e1b; --sky:#14231b; --topbg:rgba(17,22,19,.9);
+  --pattern:none; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111613; --surface:#18201b; --sunk:#202a23; --line:#2f3b33; --fg:#e6ece7; --muted:#a2b0a6;
+  --accent:#7fb8a3; --accent-fg:#0f1714; --accent-soft:#1f2f29;
+  --at:#e7b23a; --at-soft:#3a2f14; --rs:#7aa7f0; --rs-soft:#1c2a42;
+  --ok:#6cc27a; --warn:#e5a54a; --bad:#f08a80; --warn-soft:#3a2c14; --bad-soft:#3d1e1b; --sky:#14231b; --topbg:rgba(17,22,19,.9);
+  --pattern:none; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg);color:var(--fg)}
+html{min-height:100%;background-color:var(--bg)}
+body{background:transparent;min-height:100vh}
+body{font-family:var(--body);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:88px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1,h2,h3{font-family:var(--brand);font-weight:700;letter-spacing:-.015em;text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:1.55rem} h3{font-size:1.15rem;font-weight:650}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.num,td.n{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.wrap{max-width:1080px;margin:0 auto}
+
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--brand);font-weight:700;font-size:1.2rem;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
+.brand .mark{width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:#1f6b4f url("icons/icon-192.png") center/cover;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.brand b{color:var(--accent);font-weight:700}
+.trial{flex:1;min-width:0;color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.chip.ok i{background:var(--ok)} .chip.warn i{background:var(--warn)} .chip.bad i{background:var(--bad)}
+.banner{margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--warn-soft);color:var(--fg);font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(7,1fr);background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs button{background:none;border:0;padding:8px 1px 9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.66rem;letter-spacing:-.01em;color:var(--muted);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{color:var(--accent);font-weight:700}
+.tabs.ro{grid-template-columns:repeat(2,1fr)}
+@media (min-width:860px){
+  body{padding-bottom:24px}
+  .tabs{position:static;display:flex;gap:4px;background:none;border:0;padding:0;margin-top:10px}
+  .tabs button{flex-direction:row;gap:7px;font-size:.94rem;padding:8px 12px;border-radius:var(--r)}
+  .tabs button svg{width:18px;height:18px}
+  .tabs button[aria-current="page"]{background:var(--accent-soft)}
+}
+
+main{padding-block:16px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card > h3{margin-bottom:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stack{display:flex;flex-direction:column;gap:12px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:9px 14px;font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.ghost{border-color:transparent;background:none;color:var(--accent);padding-inline:6px}
+.btn.danger{color:var(--bad);border-color:var(--bad-soft)}
+.btn.big{padding:16px 20px;font-size:1.08rem;width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label.f{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;font-size:.86rem;color:var(--muted);min-width:0}
+label.f span.u{font-size:.8rem;color:var(--muted)}
+input.i,select.i,textarea.i{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:9px 10px;width:100%;color:var(--fg);font-size:1rem;min-height:42px}
+input.i:focus,select.i:focus,textarea.i:focus{border-color:var(--accent);outline:none}
+.fgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+.calc{font-size:.92rem;padding:9px 10px;border-radius:6px;background:var(--sunk);color:var(--fg);font-variant-numeric:tabular-nums;align-self:end}
+details.sec{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+details.sec > summary{list-style:none;cursor:pointer;padding:13px 16px;display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:700}
+details.sec > summary::-webkit-details-marker{display:none}
+details.sec > summary::after{content:"+";margin-left:auto;font-size:1.2rem;color:var(--muted)}
+details.sec[open] > summary::after{content:"−"}
+details.sec .body{padding:0 16px 16px;display:flex;flex-direction:column;gap:12px}
+.sub{font-size:.92rem;font-weight:700;color:var(--fg);margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.sub:first-child{border-top:0;padding-top:0;margin-top:0}
+.ref{font-size:.8rem;color:var(--muted)}
+
+.tag{display:inline-flex;align-items:center;font-family:var(--mono);font-weight:600;font-size:.95rem;padding:1px 8px;border-radius:5px;border:2px solid var(--muted);white-space:nowrap}
+.tag.AT{border-color:var(--at);background:var(--at-soft)} .tag.RS{border-color:var(--rs);background:var(--rs-soft)}
+.tag .pk{margin-left:6px;padding:0 5px;border-radius:4px;background:var(--surface);color:var(--fg);font-family:var(--body);font-size:.72em;font-weight:700;line-height:1.5;border:1px solid var(--line)}
+.tag.xl .pk{display:none}
+.penbig{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:1rem}
+.tag.xl{align-self:flex-start;font-size:1.9rem;font-weight:700;padding:2px 14px;border-width:3px;border-radius:8px}
+.pill{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:4px;background:var(--sunk);color:var(--muted)}
+.pill.ok{background:var(--accent-soft);color:var(--accent)} .pill.bad{background:var(--bad-soft);color:var(--bad)} .pill.warn{background:var(--warn-soft);color:var(--warn)}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table.t{border-collapse:collapse;width:100%;font-size:.9rem}
+table.t th,table.t td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.t th{font-weight:600;color:var(--fg);font-size:.82rem;background:var(--surface);border-bottom:2px solid var(--fg);position:sticky;top:0}
+table.t td.n,table.t th.n{text-align:right}
+table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:var(--accent-soft)}
+table.t input.i,table.t select.i{padding:5px 7px;font-size:.92rem;min-width:70px;min-height:34px}
+table.fe input.i{min-width:110px}
+
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.kpi{padding:10px 12px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent)}
+.kpi .v{font-family:var(--brand);font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:.8rem;color:var(--muted)}
+
+.strip{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px}
+.shot{flex:0 0 auto;width:132px;display:flex;flex-direction:column;gap:4px;font-size:.8rem;color:var(--muted)}
+.shot .ph{width:132px;height:100px;border-radius:6px;background:var(--sunk);display:grid;place-items:center;overflow:hidden;border:1px solid var(--line)}
+.shot .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.shot b{color:var(--fg);font-variant-numeric:tabular-nums}
+
+svg.chart text{fill:var(--muted);font-family:var(--body);font-size:12px}
+svg.chart .grid line{stroke:var(--line)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:5px}
+
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:.92rem}
+.pens{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.pen{border:1px solid var(--line);border-radius:var(--r);padding:12px;background:var(--surface);text-align:left;display:flex;flex-direction:column;gap:3px}
+.pen.AT{border-top:4px solid var(--at)} .pen.RS{border-top:4px solid var(--rs)}
+.pen .pn{font-size:1.1rem;font-weight:700}
+.pen[aria-pressed="true"]{outline:2px solid var(--accent)}
+.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.92rem;max-width:calc(100% - 32px);box-shadow:0 4px 16px rgba(0,0,0,.25)}
+@media (min-width:860px){.toast{bottom:24px}}
+.modal{position:fixed;inset:0;z-index:30;background:rgba(10,16,12,.55);display:grid;place-items:center;padding:16px}
+.modal .box{background:var(--surface);border-radius:12px;padding:18px;max-width:480px;width:100%;display:flex;flex-direction:column;gap:12px;max-height:90vh;overflow:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--surface);padding:8px 12px;font-size:.9rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.daybar{display:flex;gap:6px;flex-wrap:wrap}
+.daybar button{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:6px 10px;font-variant-numeric:tabular-nums;font-size:.9rem}
+.daybar button.has{border-color:var(--accent);color:var(--accent)}
+.daybar button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.photoin{display:flex;gap:10px;flex-wrap:wrap}
+.photoin .ph{width:150px;height:112px;border-radius:6px;border:1px dashed var(--line);display:grid;place-items:center;overflow:hidden;background:var(--sunk);font-size:.82rem;color:var(--muted);text-align:center;padding:4px}
+.photoin .ph img{width:100%;height:100%;object-fit:cover}
+@media (prefers-reduced-motion:no-preference){.btn,.tabs button{transition:background .15s,border-color .15s,color .15s}}
+
+/* bağımsız sayfa temeli */
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+.top .btn{padding:5px 8px;font-size:.85rem;white-space:nowrap}
+.top .chip{max-width:40vw;overflow:hidden;text-overflow:ellipsis}
+/* canlı QR tarayıcı */
+.scanner{position:fixed;inset:0;z-index:40;background:#000;display:flex;flex-direction:column}
+.scanner video{flex:1;width:100%;min-height:0;object-fit:cover}
+.scan-frame{position:absolute;left:50%;top:42%;width:min(64vw,300px);aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 9999px rgba(0,0,0,.35)}
+.scan-bar{position:absolute;left:0;right:0;bottom:0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:10px;align-items:center;color:#fff;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+/* giriş ekranı */
+.gate{min-height:70vh;display:grid;place-items:center;padding-block:24px}
+.gate-card{width:100%;max-width:420px;display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:24px}
+.gate-card .logo{font-family:var(--brand);font-size:2.2rem;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.gate-card{overflow:hidden}
+.gate-card .hero{margin:-24px -24px 4px;width:calc(100% + 48px);max-width:none;display:block}
+.hero-band{display:block;width:100%;max-width:100%;border-radius:12px;border:1px solid var(--line)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero,:root:not([data-theme="light"]) .hero-band{filter:brightness(.82) saturate(.9)}}
+:root[data-theme="dark"] .hero,:root[data-theme="dark"] .hero-band{filter:brightness(.82) saturate(.9)}
+.gate-card .logo b{color:var(--accent)}
+.gate-card .btn.big{min-height:56px}
+/* ziyaretçi zaman çizelgesi */
+.vlist{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+.vcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px}
+.vcard .ph{aspect-ratio:4/3;max-width:100%;border-radius:6px;background:var(--sunk);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-size:.82rem}
+.vcard .ph img{width:100%;height:100%;object-fit:cover}
+.timeline{display:flex;flex-direction:column;gap:18px;position:relative}
+.wk{display:grid;gap:12px;grid-template-columns:1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+@media (min-width:700px){.wk{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+.wk-photo{aspect-ratio:4/3;max-width:100%;border-radius:8px;overflow:hidden;background:var(--sunk);display:grid;place-items:center;color:var(--muted)}
+.wk-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.wk-side{width:110px;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.wk-side img{width:100%;height:100%;object-fit:cover}
+.wk-day{font-size:1.25rem;font-weight:700}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.95rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+.gain{color:var(--ok)}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .wk,.vcard{animation:rise .32s ease-out both}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .hero .curve,.hero-band .curve{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.4s .15s cubic-bezier(.4,0,.2,1) forwards}
+}
+</style>
+</head>
+<body>
+
+<header class="top wrap" lang="tr">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><span>Kümes<span style="color:var(--accent)">Takip</span></span></div>
+  <div class="trial" aria-hidden="true"></div>
+  <span class="chip" id="sync"><i></i><span>Bağlanıyor</span></span>
+  <button class="btn ghost" id="exitBtn" hidden>Çıkış</button>
+</header>
+<div class="wrap" id="bannerBox" lang="tr"></div>
+<nav class="tabs wrap" id="tabs" aria-label="Bölümler" lang="tr">
+  <button data-v="okut"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg>Okut</button>
+  <button data-v="bireyler"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Bireyler</button>
+  <button data-v="kumes"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Kümes</button>
+  <button data-v="et"><svg viewBox="0 0 24 24"><path d="M6 14c-2-4 1-9 6-9 4 0 7 3 7 7 0 5-5 8-9 7"/><path d="M6 14l-2 4 3 1 1 2 3-2"/></svg>Et kalitesi</button>
+  <button data-v="rna"><svg viewBox="0 0 24 24"><path d="M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12s10 6 10 6"/><path d="M8 7h8M8 17h8"/></svg>RNA-seq</button>
+  <button data-v="analiz"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analiz</button>
+  <button data-v="ayar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.1-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9a7 7 0 0 0 2.1 1.2L10 21h4l.5-2.6a7 7 0 0 0 2.1-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Ayarlar</button>
+</nav>
+<main class="wrap" id="main" lang="tr"></main>
+<input type="file" id="fileScan" accept="image/*" capture="environment" hidden>
+<input type="file" id="filePhoto" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileAny" hidden>
+<div id="toastBox" lang="tr"></div>
+<div id="modalBox" lang="tr"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+"use strict";
+document.documentElement.lang="tr";
+/* ============ KURULUM: Supabase bilgileri (KURULUM.md'ye bak) ============
+   Şifre bu dosyada YOKTUR; Supabase'de kullanıcı oluşturulurken belirlenir. */
+const SUPABASE_URL="https://jcfhxeumgwnwajrimcgc.supabase.co";        // örnek: https://abcdefgh.supabase.co
+const SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpjZmh4ZXVtZ3dud2FqcmltY2djIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4MTk2NDEsImV4cCI6MjEwODM5NTY0MX0.YykjDUBBVXA_HUoLWJoqROD7XpEaiRVXUBusa0yRaGM";   // Project Settings → API → anon public
+const OWNER_EMAIL="yonetici@pilictakip.app"; // yalnızca giriş kimliği         // Supabase'de oluşturduğun kullanıcının e-postası
+const SITE_URL=location.protocol.startsWith("http")?location.origin+location.pathname.replace(/\/deneme\/.*$/,"/"):"";
+const APP_URL=SITE_URL;
+const SB_READY=!!(SUPABASE_URL&&SUPABASE_ANON_KEY&&OWNER_EMAIL&&window.supabase);
+
+/* ============ Varsayılan ölçüm tanımları (literatüre dayalı; Ayarlar'dan değiştirilebilir) ============ */
+const DAYS_DEFAULT=[0,7,14,21,28,35,42];
+const WEEKLY=[
+  {k:"shankLen",l:"İncik uzunluğu",u:"mm",ref:"Dennis ve ark. 2008"},
+  {k:"shankDia",l:"İncik çapı",u:"mm",ref:"Halka boyu ve bacak sağlığı (Pirbright)"},
+  {k:"backLen",l:"Sırt uzunluğu",u:"cm",ref:"Küçüktopçu ve ark. 2025"},
+  {k:"backWid",l:"Sırt genişliği",u:"cm",ref:"Küçüktopçu ve ark. 2025"},
+  {k:"breastWid",l:"Göğüs genişliği",u:"cm",ref:"Morfometri"},
+  {k:"keelLen",l:"Göğüs kemiği (keel) uzunluğu",u:"cm",ref:"Morfometri"},
+  {k:"gait",l:"Yürüme skoru",opts:[0,1,2,3,4,5],ref:"Kestin ve ark. 1992 (0 normal – 5 yürüyemez)"},
+  {k:"fpd",l:"Ayak tabanı lezyonu",opts:[0,1,2,3,4],ref:"Welfare Quality 2009 (0–4)"},
+  {k:"hock",l:"Diz (hock) yanığı",opts:[0,1,2,3,4],ref:"Welfare Quality 2009 (0–4)"},
+  {k:"feather",l:"Tüy kirliliği",opts:[0,1,2,3],ref:"Welfare Quality 2009 (0–3)"},
+  {k:"temp",l:"Kloak sıcaklığı",u:"°C",ref:"Isı stresi göstergesi"},
+  {k:"ltl",l:"Yatma gecikmesi (LTL)",u:"sn",ref:"Weeks ve ark. 2002, bacak gücü"}
+];
+const WEEKLY_ON=["shankLen","shankDia","backLen","backWid","gait","fpd","hock"];
+const SLAUGHTER=[
+  {k:"fastedW",l:"Kesim öncesi canlı ağırlık (aç)",u:"g"},
+  {k:"hotCarc",l:"Sıcak karkas",u:"g"},
+  {k:"coldCarc",l:"Soğuk karkas (24 sa)",u:"g",off:1},
+  {k:"pmaj",l:"Pectoralis major",u:"g"},
+  {k:"pmin",l:"Pectoralis minor",u:"g"},
+  {k:"thighR",l:"But, sağ (thigh + drumstick)",u:"g"},
+  {k:"thighL",l:"But, sol",u:"g"},
+  {k:"wings",l:"Kanatlar",u:"g",off:1},
+  {k:"abdFat",l:"Abdominal yağ",u:"g"},
+  {k:"heart",l:"Kalp",u:"g",off:1},
+  {k:"liver",l:"Karaciğer",u:"g",off:1},
+  {k:"gizzard",l:"Taşlık",u:"g",off:1},
+  {k:"bursa",l:"Bursa Fabricius",u:"g",off:1},
+  {k:"spleen",l:"Dalak",u:"g",off:1},
+  {k:"tibiaLen",l:"Tibia uzunluğu",u:"mm",off:1},
+  {k:"tibiaW",l:"Tibia ağırlığı",u:"g",off:1}
+];
+const MEAT=[
+  {g:"pH",k:"ph15",l:"pH 15. dk (pHi)",ref:"P. major kranial bölge"},
+  {g:"pH",k:"phu",l:"pHu (24. sa)",ref:"P. major kranial bölge"},
+  {g:"pH",k:"phT",l:"Kas sıcaklığı",u:"°C",off:1},
+  {g:"Renk (CIE L*a*b*)",k:"L",l:"L* (açıklık)",ref:"24. sa, kemik tarafı yüzey; 3 okuma ortalaması"},
+  {g:"Renk (CIE L*a*b*)",k:"a",l:"a* (kırmızılık)"},
+  {g:"Renk (CIE L*a*b*)",k:"b",l:"b* (sarılık)"},
+  {g:"Damlama kaybı (drip loss)",k:"dm1",l:"m1, başlangıç",u:"g",ref:"Honikel 1998; 4 °C, 24 sa askı"},
+  {g:"Damlama kaybı (drip loss)",k:"dm2",l:"m2, 24 sa sonra",u:"g"},
+  {g:"Pişirme kaybı (cooking loss)",k:"cm1",l:"m1, pişirme öncesi",u:"g",off:1,ref:"Tez önerisinden çıkarıldı; isteğe bağlı"},
+  {g:"Pişirme kaybı (cooking loss)",k:"cm2",l:"m2, pişirme sonrası",u:"g",off:1},
+  {g:"Tekstür",k:"wbsf",l:"Warner–Bratzler kesme kuvveti",u:"N",off:1,ref:"Pişmiş örnek"},
+  {g:"Tekstür",k:"tpaH",l:"TPA sertlik",u:"N",off:1},
+  {g:"Tekstür",k:"tpaS",l:"TPA esneklik",off:1},
+  {g:"Tekstür",k:"tpaC",l:"TPA kohezyon",off:1},
+  {g:"Su tutma kapasitesi",k:"whc",l:"Su tutma kapasitesi",u:"%",off:1,ref:"Pres veya santrifüj yöntemi"},
+  {g:"Göğüs miyopatileri",k:"ws",l:"Beyaz çizgilenme (WS)",opts:[0,0.5,1,1.5,2,2.5,3],ref:"Kuttappan ve ark. 2012"},
+  {g:"Göğüs miyopatileri",k:"wb",l:"Odunsu göğüs (WB)",opts:[0,1,2,3],ref:"Tijare ve ark. 2016"},
+  {g:"Göğüs miyopatileri",k:"sm",l:"Spagetti et (SM)",opts:[0,1,2],ref:"Aviagen skor kartları"},
+  {g:"Kimyasal bileşim",k:"moist",l:"Nem",u:"%",off:1,ref:"AOAC"},
+  {g:"Kimyasal bileşim",k:"prot",l:"Ham protein",u:"%",off:1},
+  {g:"Kimyasal bileşim",k:"fat",l:"Ham yağ",u:"%",off:1},
+  {g:"Kimyasal bileşim",k:"ash",l:"Ham kül",u:"%",off:1}
+];
+const RNAF=[
+  {k:"code",l:"Örnek kodu",t:"text"},{k:"freezeMin",l:"Kesimden dondurmaya",u:"dk"},{k:"tube",l:"Tüp / kutu-raf konumu",t:"text"},
+  {k:"conc",l:"RNA",u:"ng/µL"},{k:"r280",l:"A260/280"},{k:"r230",l:"A260/230"},{k:"rin",l:"RIN / RQN"},{k:"qubit",l:"Qubit",u:"ng/µL"},
+  {k:"lib",l:"Kütüphane kimliği",t:"text"},{k:"raw",l:"Ham okuma",u:"milyon"},{k:"clean",l:"Temiz okuma",u:"milyon"},{k:"map",l:"Hizalanma",u:"%"},{k:"sra",l:"SRA erişim no",t:"text"}
+];
+const GROUPS={weekly:"Haftalık ölçümler",slaughter:"Kesim ve karkas",meat:"Et kalitesi",rna:"RNA-seq örnek bilgileri"};
+const CAND_DEFAULT="IGF1, AKT1, MTOR, MYOD1, MYOG, MSTN, PPARGC1A, PRKAA2, ACSL1, ADIPOQ, PRKAG2, HIF1A, VEGFA, NFE2L2, HMOX1, COL1A1, COL3A1, FN1, MMP2, MMP9, TGFB1";
+const CONFIG_DEFAULT={
+  trial:"Anadolu-T × Ross 308 · P. major RNA-seq",
+  startDate:"",
+  geno:{AT:"Anadolu-T",RS:"Ross 308"},
+  ctrl:"AT",
+  days:DAYS_DEFAULT,
+  penCount:6,
+  bandOpts:"Uygun, Gevşetildi, Değiştirildi, Kayıp / yeniden takıldı",
+  targets:{RS:{0:42,7:202,14:570,21:1116,28:1783,35:2521,42:3278},AT:{42:2790}},
+  qrMode:"url",
+  url:APP_URL,
+  refGene:"GAPDH",
+  cand:CAND_DEFAULT
+};
+
+/* ============ yardımcılar ============ */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v===null||v===undefined||v==="")return null;const n=parseFloat(String(v).replace(",","."));return isFinite(n)?n:null};
+const fmt=(v,d=0)=>v===null||v===undefined||!isFinite(v)?"—":Number(v).toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const mean=a=>{a=a.filter(x=>x!=null&&isFinite(x));return a.length?a.reduce((s,x)=>s+x,0)/a.length:null};
+const sd=a=>{a=a.filter(x=>x!=null&&isFinite(x));if(a.length<2)return null;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const median=a=>{a=a.filter(x=>x!=null).sort((x,y)=>x-y);if(!a.length)return null;const h=a.length>>1;return a.length%2?a[h]:(a[h-1]+a[h])/2};
+const isObj=o=>o&&typeof o==="object"&&!Array.isArray(o);
+function deepMerge(t,s){for(const k in s){if(isObj(s[k])){if(!isObj(t[k]))t[k]={};deepMerge(t[k],s[k])}else t[k]=s[k]}return t}
+const clone=o=>JSON.parse(JSON.stringify(o??{}));
+const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const uid=()=>Math.random().toString(36).slice(2,8)+Date.now().toString(36);
+const up=s=>String(s||"").toLocaleUpperCase("tr-TR");
+const normId=s=>up(String(s||"").trim()).replace(/\s+/g,"");
+function ls(k,v){try{if(v===undefined){const s=localStorage.getItem(k);return s?JSON.parse(s):null}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function toast(msg,ms=2800){const b=$("#toastBox");b.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>b.innerHTML="",ms)}
+function loadScript(src){return new Promise((res,rej)=>{const old=document.querySelector(`script[src="${src}"]`);if(old&&old.dataset.ok){res();return}const s=old||document.createElement("script");s.src=src;s.onload=()=>{s.dataset.ok=1;res()};s.onerror=()=>rej(new Error("Kütüphane yüklenemedi; internet bağlantısını kontrol et"));if(!old)document.head.appendChild(s)})}
+const LIB={jsqr:"https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js",xlsx:"https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",zip:"https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js",pdf:"https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"};
+function dlg(html,onOk,okLabel="Tamam",danger=false){
+  const m=$("#modalBox");
+  m.innerHTML=`<div class="modal"><div class="box">${html}<div class="row" style="justify-content:flex-end"><button class="btn" id="mCancel">Vazgeç</button>${onOk?`<button class="btn ${danger?"danger":"primary"}" id="mOk">${esc(okLabel)}</button>`:""}</div></div></div>`;
+  $("#mCancel").onclick=()=>m.innerHTML="";
+  if(onOk)$("#mOk").onclick=async()=>{$("#mOk").disabled=true;let r;try{r=await onOk(m)}catch(e){toast(e.message||"İşlem tamamlanamadı");r=false}if(r!==false)m.innerHTML="";else{const b=$("#mOk");if(b)b.disabled=false}};
+}
+
+/* ============ IndexedDB (yerel fotoğraf + bekleyenler) ============ */
+const IDB={db:null,
+  open(){return new Promise(r=>{try{const q=indexedDB.open("pilictakip",1);q.onupgradeneeded=()=>{q.result.createObjectStore("blobs")};q.onsuccess=()=>{this.db=q.result;r(true)};q.onerror=()=>r(false)}catch(e){r(false)}})},
+  put(k,v){return new Promise(r=>{try{if(!this.db)return r(false);const tx=this.db.transaction("blobs","readwrite");tx.objectStore("blobs").put(v,k);tx.oncomplete=()=>r(true);tx.onerror=()=>r(false)}catch(e){r(false)}})},
+  get(k){return new Promise(r=>{try{if(!this.db)return r(null);const q=this.db.transaction("blobs").objectStore("blobs").get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)}catch(e){r(null)}})},
+  del(k){return new Promise(r=>{try{if(!this.db)return r(false);const tx=this.db.transaction("blobs","readwrite");tx.objectStore("blobs").delete(k);tx.oncomplete=()=>r(true)}catch(e){r(false)}})}
+};
+
+/* ============ Depo katmanı: paylaşımlı veritabanı / bu cihaz / örnek ============ */
+const ST={mode:"init",birds:{},pens:{},config:clone(CONFIG_DEFAULT),rna:{},canWrite:true,view:"okut",cur:null,curDay:null,curSec:null,penSel:1,filter:{g:"",p:"",q:"",s:""},pending:ls("pt_queue")||[],pendingRender:false,loaded:false,want:null,role:null,session:null};
+ST.canWrite=false;
+let sb=null,DL=null;
+const BUCKET="fotograflar";
+
+const Store={
+  async init(){
+    await IDB.open();
+    if(SB_READY){
+      sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+      ST.mode="db";
+      try{const {data}=await sb.auth.getSession();ST.session=data.session||null}catch(e){}
+      ST.pdocs=(await IDB.get("pdocs"))||{};
+      const cached=await IDB.get("cache");if(cached){this.apply(cached);ST.cachedAt=cached.at;ST.loaded=true;render()}
+      await this.load();
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)this.load()});
+      setInterval(()=>{if(!document.hidden)this.load()},60000);
+    }else{
+      ST.mode="local";const d=ls("pt_local");if(d){ST.birds=d.birds||{};ST.pens=d.pens||{};ST.config=deepMerge(clone(CONFIG_DEFAULT),d.config||{});ST.rna=d.rna||{}}ST.loaded=true;
+    }
+    syncChip();tryWanted();render();
+    setInterval(()=>this.flush(),20000);
+    window.addEventListener("online",()=>{syncChip();this.flush()});
+    window.addEventListener("offline",()=>syncChip());
+  },
+  /* tüm kayıtları okur; telefonda bekleyen yazımlar korunur */
+  async load(){
+    if(!sb||ST.mode==="demo")return;
+    let rows=[];
+    for(let from=0;;from+=1000){
+      const {data,error}=await sb.from("kayitlar").select("path,data").range(from,from+999);
+      if(error){ST.offline=true;syncChip();return}
+      rows=rows.concat(data||[]);if(!data||data.length<1000)break;
+    }
+    const snap={birds:{},pens:{},cfg:{},rna:{},at:new Date().toISOString()};
+    rows.forEach(r=>{const [c,id]=r.path.split("/");if(c==="birds")snap.birds[id]=r.data;else if(c==="pens")snap.pens[id]=r.data;else if(r.path==="config/main")snap.cfg=r.data;else if(r.path==="rna/deg")snap.rna=r.data});
+    IDB.put("cache",snap);ST.cachedAt=snap.at;ST.offline=false;
+    this.apply(snap);
+    ST.loaded=true;syncChip();tryWanted();softRender();
+  },
+  /* sunucudan ya da telefondaki son kopyadan gelen kayıtları yükler; gönderilmeyi bekleyenler üstte kalır */
+  apply(snap){
+    const birds=clone(snap.birds),pens=clone(snap.pens);let cfg=clone(snap.cfg),rna=clone(snap.rna);
+    for(const [path,doc] of Object.entries(ST.pdocs||{})){const [c,id]=path.split("/");if(c==="birds")birds[id]=clone(doc);else if(c==="pens")pens[id]=clone(doc);else if(path==="config/main")cfg=clone(doc);else if(path==="rna/deg")rna=clone(doc)}
+    ST.birds=birds;ST.pens=pens;ST.config=deepMerge(clone(CONFIG_DEFAULT),cfg||{});ST.rna=rna||{};
+  },
+  saveLocal(){if(ST.mode==="local")ls("pt_local",{birds:ST.birds,pens:ST.pens,config:ST.config,rna:ST.rna})},
+  target(path){const [col,id]=path.split("/");if(col==="birds")return [ST.birds,id];if(col==="pens")return [ST.pens,id];return [null,null]},
+  full(path){const [t,id]=this.target(path);return t?t[id]:path==="config/main"?ST.config:ST.rna},
+  async write(path){
+    const {error}=await sb.from("kayitlar").upsert({path,data:clone(this.full(path)),updated_at:new Date().toISOString()});
+    if(error)throw error;
+  },
+  async patch(path,patch,whole=false){
+    if(!ST.canWrite){toast("Kayıt girmek için kullanıcı olarak giriş yap");return false}
+    const [t,id]=this.target(path);
+    if(t){if(whole||!t[id])t[id]={};deepMerge(t[id],clone(patch))}
+    else if(path==="config/main")deepMerge(ST.config,clone(patch));
+    else if(path==="rna/deg")deepMerge(ST.rna,clone(patch));
+    if(ST.mode==="demo")return true;
+    if(ST.mode==="local"){this.saveLocal();return true}
+    try{await this.write(path);return true}
+    catch(e){
+      if(e&&(e.code==="42501"||/row-level security|JWT|permission/i.test(e.message||""))){toast("Kayıt izni yok; yeniden giriş yap",5000);return false}
+      this.enqueue(path);syncChip();toast("Bağlantı yok: kayıt telefonda bekletiliyor");return true;
+    }
+  },
+  async remove(path){
+    const [t,id]=this.target(path);if(t)delete t[id];
+    if(ST.mode==="local"){this.saveLocal();return true}
+    if(ST.mode==="demo")return true;
+    const {error}=await sb.from("kayitlar").delete().eq("path",path);
+    if(error){toast("Silinemedi: "+error.message);return false}return true;
+  },
+  async bulkSet(col,obj){
+    const t=col==="birds"?ST.birds:ST.pens;Object.assign(t,clone(obj));
+    if(ST.mode!=="db"){this.saveLocal();return}
+    const ids=Object.keys(obj);
+    for(let i=0;i<ids.length;i+=100){
+      const chunk=ids.slice(i,i+100).map(id=>({path:col+"/"+id,data:clone(obj[id]),updated_at:new Date().toISOString()}));
+      const {error}=await sb.from("kayitlar").upsert(chunk);
+      if(error)ids.slice(i,i+100).forEach(id=>this.enqueue(col+"/"+id));
+      syncChip("warn",`Kaydediliyor ${Math.min(i+100,ids.length)}/${ids.length}`);
+    }
+    syncChip();
+  },
+  enqueue(path){if(!ST.pending.includes(path))ST.pending.push(path);ls("pt_queue",ST.pending);ST.pdocs=ST.pdocs||{};ST.pdocs[path]=clone(this.full(path));IDB.put("pdocs",ST.pdocs)},
+  async flush(){
+    if(ST.mode!=="db"||!ST.canWrite||this.busy)return;this.busy=true;
+    try{
+      if(ST.pending.length){const left=[];for(const path of ST.pending){if(!this.full(path)){delete ST.pdocs?.[path];continue}try{await this.write(path);delete ST.pdocs?.[path]}catch(e){left.push(path)}}ST.pending=left;ls("pt_queue",left);IDB.put("pdocs",ST.pdocs||{});if(!left.length)toast("Bekleyen kayıtlar gönderildi")}
+      for(const b of Object.values(ST.birds))for(const [dk,w] of Object.entries(b.weeks||{}))for(const slot of ["top","side"]){
+        const ref=w[slot];if(typeof ref!=="string"||!ref.startsWith("pend:"))continue;
+        const blob=await IDB.get(ref);if(!blob)continue;
+        try{const r=await this.putFile(blob,`${b.id}/${dk}_${slot}_${uid()}.jpg`,"image/jpeg");await this.patch("birds/"+b.id,{weeks:{[dk]:{[slot]:r}}});IDB.del(ref)}catch(e){}
+      }
+    }finally{this.busy=false;syncChip()}
+  },
+  async putFile(blob,path,type){
+    const {error}=await sb.storage.from(BUCKET).upload(path,blob,{contentType:type,upsert:false});
+    if(error)throw error;return "sb:"+path;
+  },
+  async putPhoto(blob,hint){
+    if(ST.mode==="db"){
+      try{return await this.putFile(blob,`${hint||"genel"}/${uid()}.jpg`,"image/jpeg")}
+      catch(e){const k="pend:"+uid();await IDB.put(k,blob);toast("Fotoğraf telefonda bekletiliyor; bağlantı gelince yüklenecek");return k}
+    }
+    if(ST.mode==="demo")return "mem:"+URL.createObjectURL(blob);
+    const k="local:"+uid();await IDB.put(k,blob);return k;
+  }
+};
+async function login(pw){
+  if(!sb){ST.role="owner";ST.canWrite=true;return true}
+  const {data,error}=await sb.auth.signInWithPassword({email:OWNER_EMAIL,password:pw});
+  if(error||!data.session)return false;
+  ST.session=data.session;ST.role="owner";ST.canWrite=true;ls("pt_owner",1);Store.flush();return true;
+}
+function confirmLogout(){dlg(`<h3>Gönderilmemiş kayıt var</h3><p>${ST.pending.length} kayıt henüz sunucuya gitmedi. Çıkış yaparsan bağlantı gelene kadar gönderilemez. Önce internete bağlanıp birkaç saniye beklemen önerilir.</p>`,()=>{confirmLogout.ok=true;logout()},"Yine de çıkış yap",true)}
+async function logout(){
+  if(sb&&ST.role==="owner"){if(ST.pending.length&&!confirmLogout.ok){confirmLogout();return}try{await sb.auth.signOut()}catch(e){}ST.session=null;ls("pt_owner",0)}confirmLogout.ok=false;
+  ST.role=null;ST.canWrite=false;ST.cur=null;ST.curPen=null;ST.view="okut";render();window.scrollTo(0,0);
+}
+function syncChip(kind,text){
+  const c=$("#sync");
+  if(!kind){
+    if(ST.mode==="demo"){kind="warn";text="Örnek veri"}
+    else if(ST.mode==="local"){kind="warn";text="Yalnızca bu cihaz"}
+    else if(ST.mode==="init"){kind="";text="Bağlanıyor"}
+    else if(ST.pending.length){kind="warn";text=`${ST.pending.length} kayıt bekliyor`}
+    else if(!navigator.onLine||ST.offline){kind="bad";text=ST.cachedAt?`Çevrimdışı · ${new Date(ST.cachedAt).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})} kopyası`:"Çevrimdışı"}
+    else if(!ST.loaded){kind="";text="Yükleniyor"}
+    else{kind="ok";text=ST.canWrite?"Eşitlendi":"Görüntüleme"}
+  }
+  c.className="chip "+kind;c.querySelector("span").textContent=text;
+
+}
+
+/* ============ alan tanımları (Ayarlar'da düzenlenir) ============ */
+function defaultFields(grp){
+  if(grp==="weekly")return WEEKLY.map(m=>({...m,on:WEEKLY_ON.includes(m.k)}));
+  if(grp==="slaughter")return SLAUGHTER.map(({off,...m})=>({...m,on:!off}));
+  if(grp==="meat")return MEAT.map(({off,...m})=>({...m,on:!off}));
+  return RNAF.map(m=>({...m,on:true}));
+}
+const FL=grp=>{const f=ST.config.fields?.[grp];return Array.isArray(f)&&f.length?f:defaultFields(grp)};
+const FON=grp=>FL(grp).filter(f=>f.on!==false);
+const ftype=f=>f.opts&&f.opts.length?"score":f.t==="text"?"text":"num";
+const bandOpts=()=>[""].concat(String(ST.config.bandOpts||"").split(",").map(s=>s.trim()).filter(Boolean));
+const flabel=f=>f.l+(f.u?` (${f.u})`:"");
+const pk=b=>b&&b.pen!=null&&b.pen!==""?`<span class="pk" title="Kümes ${esc(b.pen)}">K${esc(b.pen)}</span>`:"";
+const penBig=b=>b&&b.pen!=null&&b.pen!==""?`<span class="penbig"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11 12 4l9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Kümes ${esc(b.pen)}</span>`:"";
+
+/* ============ fotoğraf ve QR ============ */
+const urlCache={};
+function photoSrc(ref){
+  if(!ref)return "";
+  if(ref.startsWith("demo:"))return demoPhoto(ref);
+  if(ref.startsWith("mem:"))return ref.slice(4);
+  if(ref.startsWith("sb:"))return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${ref.slice(3).split("/").map(encodeURIComponent).join("/")}`;
+  if(ref.startsWith("local:")||ref.startsWith("pend:")){
+    if(urlCache[ref])return urlCache[ref];
+    IDB.get(ref).then(b=>{if(!b)return;urlCache[ref]=URL.createObjectURL(b);document.querySelectorAll(`img[data-ref="${CSS.escape(ref)}"]`).forEach(i=>i.src=urlCache[ref])});
+    return "";
+  }
+  return "";
+}
+const imgTag=(ref,alt)=>ref?`<img data-ref="${esc(ref)}" src="${esc(photoSrc(ref))}" alt="${esc(alt)}" loading="lazy">`:"";
+function readImage(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file);const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error("Görüntü okunamadı"));im.src=u})}
+async function compress(file,max=1600){
+  const im=await readImage(file);const s=Math.min(1,max/Math.max(im.width,im.height));
+  const c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+  const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.86));
+  return {blob,canvas:c};
+}
+async function decodeQR(canvas){
+  await loadScript(LIB.jsqr);
+  for(const sc of [1,0.6,1.6]){
+    const w=Math.round(Math.min(1400,canvas.width*sc)),h=Math.round(canvas.height*w/canvas.width);
+    const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(canvas,0,0,w,h);
+    const d=x.getImageData(0,0,w,h);const r=window.jsQR(d.data,w,h,{inversionAttempts:"attemptBoth"});
+    if(r&&r.data)return parseQR(r.data);
+  }
+  return null;
+}
+function parseQR(s){s=String(s).trim();const h=s.lastIndexOf("#");if(h>=0)s=s.slice(h+1);try{s=decodeURIComponent(s)}catch(e){}return normId(s)}
+function pickFile(input,accept){return new Promise(res=>{const el=$(input);if(accept)el.accept=accept;el.value="";el.onchange=()=>res(el.files[0]||null);el.click()})}
+const PUBLIC_URL="https://kemaleskioglu.github.io/pilictakip/";
+function qrText(id){return ST.config.qrMode==="url"?(SITE_URL||PUBLIC_URL).split("#")[0]+"#"+id:id}
+function qrObj(t){const q=qrcode(0,ST.config.qrMode==="url"?"M":"H");q.addData(t);q.make();return q}
+function qrSVG(t){const q=qrObj(t),n=q.getModuleCount();let p="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+=`M${c},${r}h1v1h-1z`;return `<svg viewBox="-4 -4 ${n+8} ${n+8}" width="100%" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n+8}" height="${n+8}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`}
+
+/* ============ hesaplar ============ */
+const G=()=>ST.config.geno||CONFIG_DEFAULT.geno;
+const gname=g=>G()[g]||g||"";
+const days=()=>(ST.config.days&&ST.config.days.length?ST.config.days:DAYS_DEFAULT).map(Number).filter(x=>isFinite(x)).sort((a,b)=>a-b);
+const birdList=()=>Object.values(ST.birds).filter(b=>b&&b.id).sort((a,b)=>a.id.localeCompare(b.id,"tr"));
+const wOf=(b,d)=>num(b.weeks?.["d"+d]?.w);
+function alive(b,d){return !(b.status==="öldü"&&b.deathDay!=null&&num(b.deathDay)<=d)}
+function penBirds(p){return birdList().filter(b=>String(b.pen)===String(p))}
+function penGeno(p){const bs=penBirds(p);if(!bs.length)return ST.pens["B"+p]?.geno||"";const c={};bs.forEach(b=>c[b.geno]=(c[b.geno]||0)+1);return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0]}
+function penIds(){const n=Number(ST.config.penCount)||6;const s=new Set();for(let i=1;i<=n;i++)s.add(i);birdList().forEach(b=>num(b.pen)&&s.add(Number(b.pen)));return [...s].sort((a,b)=>a-b)}
+function penStats(p){
+  const ds=days(),bs=penBirds(p),pen=ST.pens["B"+p]||{},out=[];
+  let cumFeed=0,cumDead=0,prevBio=null,bio0=null;
+  ds.forEach((d,i)=>{
+    const ws=bs.map(b=>wOf(b,d)).filter(x=>x!=null);
+    const bio=ws.length?ws.reduce((s,x)=>s+x,0):null;
+    if(i===0)bio0=bio;
+    const prev=i?ds[i-1]:null;
+    const deadBirds=bs.filter(b=>b.status==="öldü"&&num(b.deathDay)!=null&&num(b.deathDay)<=d&&(prev===null||num(b.deathDay)>prev));
+    const deadW=deadBirds.reduce((s,b)=>s+(num(b.deathW)||0),0);
+    const wk=pen.weeks?.["d"+d]||{};
+    const feed=num(wk.feed)!=null?(num(wk.feed)-(num(wk.left)||0))*1000:null;
+    let fcr=null,cfcr=null;
+    if(feed!=null)cumFeed+=feed;
+    cumDead+=deadW;
+    if(i>0&&feed!=null&&bio!=null&&prevBio!=null){const gain=bio-prevBio+deadW;if(gain>0)fcr=feed/gain}
+    if(i>0&&bio!=null&&bio0!=null&&cumFeed>0){const g=bio-bio0+cumDead;if(g>0)cfcr=cumFeed/g}
+    const m=mean(ws),s=sd(ws);
+    out.push({d,n:ws.length,alive:bs.filter(b=>alive(b,d)).length,mean:m,cv:m&&s?s/m*100:null,bio,feed,deadN:deadBirds.length,deadW,fcr,cfcr,wk});
+    if(bio!=null)prevBio=bio;
+  });
+  out.forEach((r,i)=>{if(i>0&&r.mean!=null&&out[i-1].mean!=null)r.adg=(r.mean-out[i-1].mean)/(r.d-out[i-1].d)});
+  return out;
+}
+function genoMeans(g,d){return mean(birdList().filter(b=>b.geno===g).map(b=>wOf(b,d)))}
+function expectedW(b,d){const pm=mean(penBirds(b.pen).filter(x=>x.id!==b.id).map(x=>wOf(x,d)));if(pm)return pm;return num(ST.config.targets?.[b.geno]?.[d])}
+function sCalc(s){
+  const f=num(s?.fastedW),h=num(s?.hotCarc),pM=num(s?.pmaj),pm=num(s?.pmin),tR=num(s?.thighR),tL=num(s?.thighL),af=num(s?.abdFat);
+  return {yield:f&&h?h/f*100:null,breast:h&&pM!=null?((pM||0)+(pm||0))/h*100:null,thigh:h&&tR!=null?((tR||0)+(tL||0))/h*100:null,fat:f&&af!=null?af/f*100:null};
+}
+function mCalc(m){const d1=num(m?.dm1),d2=num(m?.dm2),c1=num(m?.cm1),c2=num(m?.cm2);return {drip:d1&&d2!=null?(d1-d2)/d1*100:null,cook:c1&&c2!=null?(c1-c2)/c1*100:null}}
+const dayOfDate=()=>{const s=ST.config.startDate;if(!s)return null;return Math.round((new Date(todayISO())-new Date(s))/864e5)};
+function nearestDay(){const t=dayOfDate();const ds=days();if(t==null)return ds[0];return ds.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a,ds[0])}
+const dateOfDay=d=>{const s=ST.config.startDate;if(!s)return "";const x=new Date(s);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+const trDate=s=>s?String(s).split("-").reverse().join("."):"";
+
+/* ============ grafik ============ */
+function lineChart({series,w,h=240,yLabel="g",xs}){
+  if(!w){const mw=($("#main")?.clientWidth||680)-34;w=Math.max(300,Math.min(760,mw));h=w<500?210:250}
+  const pad={l:54,r:16,t:16,b:30};
+  const xsA=xs||days();const xmin=Math.min(...xsA),xmax=Math.max(...xsA);
+  let ymax=0;series.forEach(s=>s.pts.forEach(p=>{if(p[1]!=null)ymax=Math.max(ymax,p[1])}));
+  if(!ymax)ymax=100;
+  const step=niceStep(ymax/4);ymax=Math.ceil(ymax/step)*step;
+  const X=x=>pad.l+(x-xmin)/(xmax-xmin||1)*(w-pad.l-pad.r),Y=y=>h-pad.b-(y/ymax)*(h-pad.t-pad.b);
+  let g=`<g class="grid">`;for(let v=0;v<=ymax+1e-9;v+=step)g+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  xsA.forEach(x=>g+=`<text x="${X(x)}" y="${h-9}" text-anchor="middle">${x}</text>`);
+  g+=`<text x="6" y="11" style="font-size:11px">${esc(yLabel)}</text></g>`;
+  let body="";
+  series.forEach(s=>{
+    const pts=s.pts.filter(p=>p[1]!=null);if(!pts.length)return;
+    const d=pts.map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("");
+    body+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.wd||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:""}/>`;
+    if(s.dots||pts.length===1)pts.forEach((p,i)=>body+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${i===pts.length-1?4.5:3}" fill="${s.color}"><title>${p[0]}. gün: ${fmt(p[1])} ${yLabel}</title></circle>`);
+  });
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Büyüme eğrisi">${g}${body}</svg>`;
+}
+function niceStep(x){const p=Math.pow(10,Math.floor(Math.log10(x||1)));const m=x/p;return (m<=1?1:m<=2?2:m<=5?5:10)*p}
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* ============ görünüm iskeleti ============ */
+function setView(v){ST.view=v;ST.cur=null;render();window.scrollTo(0,0)}
+const RO_TABS=["okut","bireyler"];
+function markTab(){$("#tabs").hidden=ST.role!=="owner";document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===ST.view&&!ST.cur?"page":"false"))}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function busyInput(){const a=document.activeElement;return a&&$("#main").contains(a)&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)}
+let rq=0;
+function softRender(){
+  if(rq)return;
+  rq=requestAnimationFrame(()=>{rq=0;if(busyInput()||$("#main [data-dirty='1']")){ST.pendingRender=true;return}render()});
+}
+document.addEventListener("focusout",()=>setTimeout(()=>{if(ST.pendingRender&&!busyInput()&&!$("#main [data-dirty='1']"))render()},80));
+document.addEventListener("input",e=>{const f=e.target.closest("[data-form]");if(f)f.dataset.dirty="1"});
+document.addEventListener("change",e=>{const f=e.target.closest("[data-form]");if(f)f.dataset.dirty="1"});
+function banner(){
+  const b=$("#bannerBox");let h="";
+  if(ST.mode==="demo")h=`<div class="banner"><b>Örnek veri gösteriliyor.</b> Bu veriler gerçek değildir ve hiçbir yere kaydedilmez.<button class="btn" id="exitDemo">Örnekten çık</button></div>`;
+  else if(ST.mode==="local"&&ST.role)h=`<div class="banner">Veritabanı bağlantısı kurulmadı (KURULUM.md). Kayıtlar yalnızca <b>bu cihazda</b> tutuluyor.</div>`;
+  b.innerHTML=h;const x=$("#exitDemo");if(x)x.onclick=exitDemo;
+}
+function render(){
+  ST.pendingRender=false;banner();syncChip();markTab();
+  const m=$("#main");const y=window.scrollY;
+  $("#exitBtn").hidden=!ST.role;$("#exitBtn").textContent=ST.role==="owner"?"Çıkış yap":"Giriş ekranı";
+  try{
+    if(!ST.role){m.innerHTML=viewGate();bindGate();return}
+    if(ST.role==="visitor"){if(ST.cur&&ST.birds[ST.cur]){m.innerHTML=viewVisitorBird(ST.birds[ST.cur]);bindVisitorBird()}else if(ST.curPen){ST.cur=null;m.innerHTML=viewVisitorPen(ST.curPen);bindVisitorPen()}else{ST.cur=null;m.innerHTML=viewVisitorList();bindVisitorList()}return}
+    if(ST.cur&&ST.birds[ST.cur]){m.innerHTML=viewBird(ST.birds[ST.cur]);bindBird()}
+    else{ST.cur=null;const v={okut:viewScan,bireyler:viewBirds,kumes:viewPens,et:viewMeat,rna:viewRna,analiz:viewAnaliz,ayar:viewSettings}[ST.view]||viewScan;m.innerHTML=v();(BIND[ST.view]||(()=>{}))()}
+  }catch(e){console.error(e);m.innerHTML=`<div class="card stack"><h3>Bu ekran açılamadı</h3><p class="small muted">${esc(e.message)}</p><div class="row"><button class="btn" id="errHome">Ana ekrana dön</button></div></div>`;const eh=$("#errHome");if(eh)eh.onclick=()=>setView("okut")}
+  markTab();window.scrollTo(0,y);
+}
+$("#exitBtn").onclick=logout;
+const BIND={};
+/* Kümes kapısı QR'ı "K3" gibi bir kimlik taşır */
+const penOfId=id=>{const m=/^K(\d{1,3})$/.exec(normId(id));return m&&!ST.birds[normId(id)]?Number(m[1]):null};
+function openPen(p){
+  if(!ST.loaded&&ST.mode!=="local"&&ST.mode!=="demo"){ST.want={id:"K"+p};toast("Kayıtlar yükleniyor…");return true}
+  if(!penIds().includes(p)){toast(`Kümes ${p} bu denemede yok`);return false}
+  ST.cur=null;
+  if(ST.role==="visitor"){ST.curPen=p;render();window.scrollTo(0,0);return true}
+  ST.view="kumes";ST.penSel=p;render();window.scrollTo(0,0);return true;
+}
+function openBird(id,sec){
+  id=normId(id);
+  {const pn=penOfId(id);if(pn)return openPen(pn)}
+  if(!ST.birds[id]){if(!ST.loaded&&ST.mode!=="local"&&ST.mode!=="demo"){ST.want={id,sec};toast("Kayıtlar yükleniyor…");return true}toast(`${id||"Kimlik"} bu denemede yok`);return false}
+  if(ST.role==="visitor"){ST.cur=id;render();window.scrollTo(0,0);return true}
+  ST.cur=id;ST.curSec=sec||null;ST.curDay=ST.curDay??nearestDay();render();window.scrollTo(0,0);
+  if(sec)setTimeout(()=>{const el=document.getElementById("sec-"+sec);if(el){el.open=true;el.scrollIntoView({block:"start"})}},30);
+  return true;
+}
+function tryWanted(){if(!ST.want||!ST.loaded||!ST.role)return;const w=ST.want;ST.want=null;if(ST.birds[w.id]||penOfId(w.id))openBird(w.id,w.sec);else toast(`${w.id} bu denemede yok`)}
+function readHash(){const h=(location.hash||"").slice(1);if(!h)return;const id=parseQR("#"+h);if(id)ST.want={id}}
+window.addEventListener("hashchange",()=>{readHash();tryWanted()});
+
+/* ============ OKUT ============ */
+function viewScan(){
+  const n=birdList().length,d=nearestDay();
+  if(!n&&ST.mode!=="local"&&ST.mode!=="demo"&&!ST.loaded)return `<div class="empty">Kayıtlar yükleniyor…</div>`;
+  if(!n)return `<section class="card stack">${heroSVG("hero-band",150)}<h2>Deneme henüz kurulmadı</h2><p class="muted">Bireyler oluşturulunca her biri için QR etiketi basılır. Etiketi telefonun kamerasıyla okuttuğunda bireyin kartı doğrudan açılır.</p><div class="row"><button class="btn primary" id="goSetup">Denemeyi kur</button></div></section>`;
+  const done=birdList().filter(b=>alive(b,d)&&wOf(b,d)!=null).length,act=birdList().filter(b=>alive(b,d)).length,dd=dayOfDate();
+  return `<section class="card stack">
+    <div class="row" style="justify-content:space-between"><h2>Bireyi aç</h2><span class="pill ok">${dd!=null?`Bugün ${dd}. gün`:"Başlangıç tarihi girilmedi"}</span></div>
+    <button class="btn primary big" id="scanBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3"/><rect x="8" y="8" width="8" height="8"/></svg>QR'ı kamerayla tara</button>
+    <p class="small muted" style="margin:0">Kamera açılır; etiketi çerçeveye getirmen yeterli, birey kendiliğinden açılır. Çekim olmasa da çalışır.</p>
+    <div class="row"><button class="btn" id="photoScanBtn" type="button">Etiketin fotoğrafını çek</button></div>
+    <form class="row" id="manualForm"><input class="i mono" id="manualId" placeholder="Örnek: AT017" autocomplete="off" autocapitalize="characters" style="flex:1;min-width:140px"><button class="btn">Aç</button></form>
+  </section>
+  <section class="card">
+    <h3>${d}. gün tartımı</h3>
+    <div class="kpis">
+      <div class="kpi"><div class="v">${done}/${act}</div><div class="l">tartılan / canlı birey</div></div>
+      ${Object.keys(G()).map(g=>`<div class="kpi"><div class="v">${fmt(genoMeans(g,d))}</div><div class="l">${esc(gname(g))} ortalaması (g)</div></div>`).join("")}
+    </div>
+    <div style="margin-top:12px" class="row"><button class="btn" id="todoBtn">Bu gün tartılmayanları göster</button></div>
+    <div id="todo"></div>
+  </section>`;
+}
+BIND.okut=()=>{
+  const s=$("#goSetup");if(s){s.onclick=()=>setView("ayar");return}
+  if(!$("#scanBtn"))return;
+  $("#scanBtn").onclick=()=>liveScan(null);$("#photoScanBtn").onclick=()=>scanPhoto(null);
+  $("#manualForm").onsubmit=e=>{e.preventDefault();openBird($("#manualId").value)};
+  $("#todoBtn").onclick=()=>{
+    const d=nearestDay();const l=birdList().filter(b=>alive(b,d)&&wOf(b,d)==null);
+    $("#todo").innerHTML=l.length?`<div class="row" style="margin-top:10px">${l.slice(0,400).map(b=>`<button class="tag ${esc(b.geno)}" data-open="${esc(b.id)}" style="cursor:pointer">${esc(b.id)}${pk(b)}</button>`).join("")}</div>`:`<p class="muted">Bu günün tüm canlı bireyleri tartıldı.</p>`;
+    document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open));
+  };
+};
+/* Canlı tarayıcı: Android'de yerleşik BarcodeDetector, diğerlerinde jsQR; kamera açılamazsa fotoğrafla okumaya düşer */
+let scanStop=null;
+async function liveScan(sec){
+  if(!navigator.mediaDevices?.getUserMedia)return scanPhoto(sec);
+  if(scanStop)scanStop();
+  const m=$("#modalBox");
+  m.innerHTML=`<div class="scanner" role="dialog" aria-label="QR tarayıcı"><video id="scV" playsinline muted autoplay></video><div class="scan-frame" aria-hidden="true"></div>
+    <div class="scan-bar"><span id="scMsg">QR'ı çerçeveye getir</span><div class="row" style="justify-content:center"><button class="btn" id="scPhoto">Fotoğrafla oku</button><button class="btn" id="scClose">Kapat</button></div></div></div>`;
+  let stream=null,stopped=false;
+  const close=()=>{stopped=true;scanStop=null;try{stream&&stream.getTracks().forEach(t=>t.stop())}catch(e){}if($("#modalBox .scanner"))m.innerHTML=""};
+  scanStop=close;
+  $("#scClose").onclick=close;$("#scPhoto").onclick=()=>{close();scanPhoto(sec)};
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false})}
+  catch(e){close();toast("Kamera açılamadı; etiketin fotoğrafını çekerek oku",4000);return scanPhoto(sec)}
+  if(stopped){stream.getTracks().forEach(t=>t.stop());return}
+  const v=$("#scV");v.srcObject=stream;try{await v.play()}catch(e){}
+  let det=null;
+  try{if("BarcodeDetector" in window){const f=await BarcodeDetector.getSupportedFormats();if(f.includes("qr_code"))det=new BarcodeDetector({formats:["qr_code"]})}}catch(e){det=null}
+  if(!det){try{await loadScript(LIB.jsqr)}catch(e){}}
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});
+  let last="";
+  const tick=async()=>{
+    if(stopped)return;
+    if(v.readyState>=2&&v.videoWidth){
+      let txt=null;
+      try{
+        if(det){const r=await det.detect(v);if(r&&r[0])txt=r[0].rawValue}
+        else if(window.jsQR){const w=720,h=Math.round(v.videoHeight*w/v.videoWidth);c.width=w;c.height=h;x.drawImage(v,0,0,w,h);const r=window.jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"attemptBoth"});if(r)txt=r.data}
+      }catch(e){}
+      if(txt){const id=parseQR(txt);
+        if(ST.birds[id]||penOfId(id)){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}close();openBird(id,sec);toast((penOfId(id)?"Kümes "+penOfId(id):id)+" açıldı");return}
+        if(id!==last){last=id;const el=$("#scMsg");if(el)el.textContent=`${id} bu denemede yok`}}
+    }
+    setTimeout(tick,det?100:160);
+  };
+  tick();
+}
+async function scanPhoto(sec){
+  const f=await pickFile("#fileScan","image/*");if(!f)return;
+  toast("Okunuyor…");
+  try{const {canvas}=await compress(f,1600);const id=await decodeQR(canvas);
+    if(!id){toast("QR bulunamadı. Daha yakından, ışıklı ve düz tutarak tekrar dene ya da numarayı yaz.",4500);return}
+    if(openBird(id,sec))toast(id+" açıldı")}
+  catch(e){toast(e.message)}
+}
+
+/* ============ BİREY KARTI ============ */
+function viewBird(b){
+  const ds=days(),d=ST.curDay??nearestDay(),wk=b.weeks?.["d"+d]||{},rw=ST.canWrite;
+  const g=b.geno,col=cssv(g==="AT"?"--at":g==="RS"?"--rs":"--accent"),mut=cssv("--muted");
+  const own=ds.map(x=>[x,wOf(b,x)]);
+  const pm=ds.map(x=>[x,mean(penBirds(b.pen).map(y=>wOf(y,x)))]);
+  const tg=ds.map(x=>[x,num(ST.config.targets?.[g]?.[x])]);
+  const ex=FON("weekly"),exp=expectedW(b,d),st=b.status||"aktif";
+  const head=`<section class="card stack">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div class="stack" style="gap:8px"><div class="row" style="gap:10px"><span class="tag xl ${esc(g)}">${esc(b.id)}</span>${penBig(b)}</div>
+        <div class="row small"><b>${esc(gname(g))}</b><span>Kümes ${esc(b.pen)}</span><span>Kanat no: <span class="mono">${esc(b.wing||"—")}</span></span><span>Cinsiyet: ${esc(b.sex||"belirsiz")}</span>
+        <span class="pill ${st==="aktif"?"ok":st==="öldü"?"bad":""}">${esc(st)}${st==="öldü"&&b.deathDay!=null?` · ${esc(b.deathDay)}. gün`:""}</span>${b.rna?`<span class="pill warn">RNA-seq</span>`:""}</div></div>
+      ${rw?`<button class="btn" id="editBird">Kimliği düzenle</button>`:""}
+    </div></section>`;
+  const form=rw?`<section class="card stack" data-form="week" id="weekForm">
+    <div class="row" style="justify-content:space-between"><h3>${d}. gün ölçümü</h3><span class="muted small">${esc(trDate(dateOfDay(d)))}</span></div>
+    <div class="daybar">${ds.map(x=>`<button data-day="${x}" class="${wOf(b,x)!=null?"has":""}" aria-pressed="${x===d}">${x}. gün</button>`).join("")}</div>
+    <div class="fgrid">
+      <label class="f"><span>Canlı ağırlık <span class="u">(g)</span></span><input class="i num" id="w_w" inputmode="decimal" value="${esc(wk.w??"")}" placeholder="${exp?"≈ "+fmt(exp):""}"></label>
+      ${ex.map(m=>field("x_"+m.k,m,wk[m.k])).join("")}
+    </div>
+    <div id="wWarn"></div>
+    <div class="photoin">
+      <button class="ph" id="ph_top" type="button">${wk.top?imgTag(wk.top,"üstten"):"Üstten fotoğraf<br>(ölçüm için)"}</button>
+      <button class="ph" id="ph_side" type="button">${wk.side?imgTag(wk.side,"yandan"):"Yandan fotoğraf<br>(isteğe bağlı)"}</button>
+    </div>
+    <div id="segInfo" class="small">${num(wk.area)?`Kapladığı alan: <b>${fmt(num(wk.area),1)} cm²</b>${predictW(b.geno,num(wk.area))?` · fotoğraftan tahmin ≈ <b>${fmt(predictW(b.geno,num(wk.area)))} g</b>`:""}`:""}</div>
+    <label class="f"><span>Not</span><textarea class="i" id="w_note" rows="2">${esc(wk.note||"")}</textarea></label>
+    <div class="row"><button class="btn primary" id="saveWeek">Kaydet</button><button class="btn" id="saveNext">Kaydet, sonraki bireye geç</button></div>
+  </section>`:"";
+  const gf=birdGomp(b);
+  const growth=`<section class="card stack"><h3>Gelişim</h3>
+    <div class="strip">${ds.map(x=>{const w=b.weeks?.["d"+x]||{};return `<div class="shot"><div class="ph">${w.top?imgTag(w.top,b.id+" "+x+". gün"):`<span>fotoğraf yok</span>`}</div><span>${x}. gün · <b>${wOf(b,x)!=null?fmt(wOf(b,x))+" g":"—"}</b></span></div>`}).join("")}</div>
+    ${lineChart({series:[{pts:tg,color:mut,dash:"2 4",wd:1.5},{pts:pm,color:mut,dash:"6 4"},...(gf?[{pts:gompCurve(gf,0,Math.max(...ds)),color:cssv("--accent"),dash:"3 3",wd:1.8}]:[]),{pts:own,color:col,dots:1,wd:2.5}]})}
+    <div class="legend"><span><i style="border-color:${col}"></i>${esc(b.id)}</span><span><i style="border-color:${mut};border-top-style:dashed"></i>Kümes ${esc(b.pen)} ortalaması</span><span><i style="border-color:${mut};border-top-style:dotted"></i>Hedef</span>${gf?`<span><i style="border-color:${cssv("--accent")};border-top-style:dashed"></i>Gompertz</span>`:""}</div>
+    ${gf?`<p class="small" style="margin:0">Gompertz: A = ${fmt(gf.A)} g · k = ${fmt(gf.k,4)} /gün · ti = ${fmt(gf.ti,1)} gün · maks. hız = ${fmt(gf.MGR,1)} g/gün · R² = ${fmt(gf.r2,3)}</p>`:""}
+  </section>`;
+  const table=`<section class="card"><h3>Tüm haftalar</h3>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Gün</th><th>Tarih</th><th class="n">Ağırlık (g)</th><th class="n">Günlük artış (g)</th>${ex.map(m=>`<th class="n">${esc(flabel(m))}</th>`).join("")}<th>Not</th></tr></thead><tbody>
+    ${ds.map((x,i)=>{const w=b.weeks?.["d"+x]||{};const p=i?wOf(b,ds[i-1]):null;const c=wOf(b,x);return `<tr><td>${x}</td><td>${esc(trDate(w.date))}</td><td class="n">${fmt(c)}</td><td class="n">${c!=null&&p!=null?fmt((c-p)/(x-ds[i-1]),1):"—"}</td>${ex.map(m=>`<td class="n">${esc(w[m.k]??"")}</td>`).join("")}<td>${esc(w.note||"")}</td></tr>`}).join("")}
+    </tbody></table></div></section>`;
+  return `<div class="row"><button class="btn ghost" id="back">← Geri</button></div>${head}${form}${growth}${table}${rw?secSlaughter(b)+secMeat(b)+secRna(b):roSections(b)}`;
+}
+function roSections(b){
+  const part=(title,list,obj,extra)=>{const rows=list.map(f=>[flabel(f),obj?.[f.k]]).filter(r=>r[1]!==undefined&&r[1]!==""&&r[1]!=null);if(extra)extra.forEach(r=>{if(r[1]!=null)rows.push(r)});if(!rows.length)return "";
+    return `<section class="card"><h3>${esc(title)}</h3><div class="tablewrap"><table class="t"><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${esc(typeof r[1]==="number"?fmt(r[1],2):r[1])}</td></tr>`).join("")}</tbody></table></div></section>`};
+  const c=sCalc(b.slaughter),m=mCalc(b.meat);
+  return part("Kesim ve karkas",FON("slaughter"),b.slaughter,[["Karkas randımanı (%)",c.yield],["Göğüs eti / karkas (%)",c.breast],["But / karkas (%)",c.thigh]])
+    +part("Et kalitesi",FON("meat"),b.meat,[["Drip loss (%)",m.drip],["Cooking loss (%)",m.cook]]);
+}
+function field(id,m,v){
+  const lab=`<span>${esc(m.l)}${m.u?` <span class="u">(${esc(m.u)})</span>`:""}</span>`;
+  if(ftype(m)==="score")return `<label class="f">${lab}<select class="i" id="${id}"><option value=""></option>${m.opts.map(o=>`<option ${String(v)===String(o)?"selected":""}>${esc(o)}</option>`).join("")}</select></label>`;
+  if(ftype(m)==="text")return `<label class="f">${lab}<input class="i" id="${id}" value="${esc(v??"")}"></label>`;
+  return `<label class="f">${lab}<input class="i num" id="${id}" inputmode="decimal" value="${esc(v??"")}"></label>`;
+}
+function secSlaughter(b){
+  const s=b.slaughter||{},c=sCalc(s);
+  return `<details class="sec" id="sec-kesim" ${ST.curSec==="kesim"?"open":""}><summary>Kesim ve karkas ${s.fastedW?`<span class="pill ok">girildi</span>`:""}</summary><div class="body" data-form="kesim">
+    <div class="fgrid"><label class="f"><span>Kesim tarihi</span><input class="i" type="date" id="s_date" value="${esc(s.date||"")}"></label>${FON("slaughter").map(m=>field("s_"+m.k,m,s[m.k])).join("")}</div>
+    <div class="fgrid"><div class="calc">Karkas randımanı: ${fmt(c.yield,1)} %</div><div class="calc">Göğüs eti / karkas: ${fmt(c.breast,1)} %</div><div class="calc">But / karkas: ${fmt(c.thigh,1)} %</div><div class="calc">Abdominal yağ / canlı ağırlık: ${fmt(c.fat,2)} %</div></div>
+    <div class="row"><button class="btn primary" id="saveS">Kesim verisini kaydet</button></div>
+  </div></details>`;
+}
+function groupBy(list){const o=[];list.forEach(f=>{const g=f.g||"Diğer";let e=o.find(x=>x.g===g);if(!e){e={g,f:[]};o.push(e)}e.f.push(f)});return o}
+function secMeat(b){
+  const m=b.meat||{},c=mCalc(m),on=FON("meat");
+  return `<details class="sec" id="sec-et" ${ST.curSec==="et"?"open":""}><summary>Et kalitesi ${Object.values(m).some(v=>v!==""&&v!=null)?`<span class="pill ok">girildi</span>`:""}</summary><div class="body" data-form="et">
+  ${groupBy(on).map(s=>{const keys=s.f.map(f=>f.k);return `<div class="sub">${esc(s.g)}</div><div class="fgrid">${s.f.map(f=>field("m_"+f.k,f,m[f.k])).join("")}
+    ${keys.includes("dm2")?`<div class="calc">Drip loss: ${fmt(c.drip,2)} %</div>`:""}${keys.includes("cm2")?`<div class="calc">Cooking loss: ${fmt(c.cook,2)} %</div>`:""}</div>`}).join("")}
+    <div class="row"><button class="btn primary" id="saveM">Et kalitesini kaydet</button></div>
+  </div></details>`;
+}
+function secRna(b){
+  const r=b.rnaseq||{};
+  return `<details class="sec" id="sec-rna" ${ST.curSec==="rna"?"open":""}><summary>RNA-seq örneği ${b.rna?`<span class="pill warn">seçildi</span>`:""}</summary><div class="body" data-form="rna">
+    <label class="row small"><input type="checkbox" id="r_flag" ${b.rna?"checked":""}> Bu birey RNA-seq örneği</label>
+    <div class="fgrid">${FON("rna").map(f=>field("r_"+f.k,f,r[f.k])).join("")}</div>
+    <div class="row"><button class="btn primary" id="saveR">RNA-seq verisini kaydet</button></div>
+  </div></details>`;
+}
+const val=id=>{const e=document.getElementById(id);return e?e.value.trim():undefined};
+function collect(prefix,list){const o={};list.forEach(m=>{const v=val(prefix+m.k);if(v===undefined)return;o[m.k]=ftype(m)==="num"?(v===""?"":String(num(v)??v)):v});return o}
+function clearDirty(f){const e=document.querySelector(`[data-form="${f}"]`);if(e)e.dataset.dirty=""}
+function bindBird(){
+  const b=ST.birds[ST.cur];const id=b.id;
+  $("#back").onclick=()=>{ST.cur=null;render()};
+  if(!ST.canWrite)return;
+  const d=ST.curDay??nearestDay();
+  document.querySelectorAll("[data-day]").forEach(x=>x.onclick=()=>{if($("#weekForm").dataset.dirty==="1"){toast("Önce bu günü kaydet");return}ST.curDay=Number(x.dataset.day);render()});
+  const pend={};let pendSeg=null;
+  $("#w_w").oninput=()=>{const w=num(val("w_w")),e=expectedW(b,d);const box=$("#wWarn");box.innerHTML=w!=null&&e&&Math.abs(w-e)/e>0.25?`<div class="banner" style="margin:0">${fmt(w)} g, beklenen ≈ ${fmt(e)} g değerinden %${fmt(Math.abs(w-e)/e*100)} sapıyor. Doğru birey ve doğru değer mi?</div>`:""};
+  ["top","side"].forEach(slot=>{$("#ph_"+slot).onclick=async()=>{
+    const f=await pickFile("#filePhoto","image/*");if(!f)return;
+    const box=$("#ph_"+slot);box.textContent="İşleniyor…";
+    try{
+      const {blob,canvas}=await compress(f,1600);
+      pend[slot]=blob;box.innerHTML=`<img src="${URL.createObjectURL(blob)}" alt="">`;$("#weekForm").dataset.dirty="1";
+      if(slot==="top"){
+        const si=$("#segInfo");
+        if(!ST.config.calib?.pxPerCm){si.innerHTML=`<span class="muted">Fotoğraftan alan ölçmek için önce Analiz → Kalibrasyon yap.</span>`;pendSeg=null}
+        else{si.innerHTML=`<span class="muted">${(ST.config.segMethod||"dl")==="dl"&&!DLM.seg?"Derin öğrenme modeli yükleniyor (ilk seferde ~12 MB)…":"Birey ayrılıyor…"}</span>`;const seg=await segmentAuto(canvas),a=areaCm2(seg);pendSeg=a?{area:Math.round(a*10)/10,areaPx:Math.round(seg.px),segm:seg.method}:null;
+          const pw=a?predictW(b.geno,a):null;
+          si.innerHTML=a?`<div class="row" style="align-items:center"><img src="${seg.preview}" alt="Ayrılan bölge" style="width:120px;border-radius:6px"><span>Kapladığı alan: <b>${fmt(a,1)} cm²</b>${pw?` · fotoğraftan tahmin ≈ <b>${fmt(pw)} g</b>`:""}<br><span class="muted">Kırmızı bölge birey olarak ölçüldü · ${esc(segName(seg.method))}. Yanlışsa yeniden çek.</span></span></div>`:`<span class="muted">Birey zeminden ayrılamadı; tek renk zeminde yeniden çek.</span>`}
+      }
+      const qid=await decodeQR(canvas).catch(()=>null);
+      if(qid&&qid!==id)dlg(`<h3>Etiket uyuşmuyor</h3><p>Fotoğraftaki QR <b class="mono">${esc(qid)}</b>, açık kart <b class="mono">${esc(id)}</b>. Yanlış birey olabilir; kaydetmeden önce kontrol et.</p>`,null);
+      else if(qid===id)toast("Fotoğraftaki etiket doğrulandı: "+id);
+    }catch(e){box.textContent=e.message}
+  }});
+  const saveWeek=async next=>{
+    const btns=[$("#saveWeek"),$("#saveNext")];btns.forEach(x=>x.disabled=true);
+    try{
+      const patch={w:val("w_w")===""?"":String(num(val("w_w"))??""),note:val("w_note"),date:dateOfDay(d)||todayISO(),at:new Date().toISOString()};
+      FON("weekly").forEach(m=>{const v=val("x_"+m.k);if(v!==undefined)patch[m.k]=ftype(m)==="num"?(v===""?"":String(num(v)??v)):v});
+      for(const slot of ["top","side"])if(pend[slot]){toast("Fotoğraf yükleniyor…",8000);const r=await Store.putPhoto(pend[slot],id);if(r)patch[slot]=r}
+      if(pend.top&&pendSeg)Object.assign(patch,pendSeg);
+      if(!await Store.patch("birds/"+id,{weeks:{["d"+d]:patch}}))return;
+      clearDirty("week");toast(`${id} · ${d}. gün kaydedildi`);
+      if(next){ST.cur=null;ST.view="okut"}
+      render();
+      if(next)liveScan(null);
+    }finally{btns.forEach(x=>{if(x&&x.isConnected)x.disabled=false})}
+  };
+  $("#saveWeek").onclick=()=>saveWeek(false);$("#saveNext").onclick=()=>saveWeek(true);
+  $("#editBird").onclick=()=>editBirdDlg(b);
+  $("#saveS").onclick=async()=>{const o=collect("s_",FL("slaughter"));o.date=val("s_date");if(await Store.patch("birds/"+id,{slaughter:o,status:o.fastedW?"kesildi":b.status||"aktif"})){clearDirty("kesim");toast("Kesim verisi kaydedildi");ST.curSec="kesim";render()}};
+  $("#saveM").onclick=async()=>{if(await Store.patch("birds/"+id,{meat:collect("m_",FL("meat"))})){clearDirty("et");toast("Et kalitesi kaydedildi");ST.curSec="et";render()}};
+  $("#saveR").onclick=async()=>{
+    const o=collect("r_",FL("rna"));
+    if(await Store.patch("birds/"+id,{rna:$("#r_flag").checked,rnaseq:o})){clearDirty("rna");toast("RNA-seq verisi kaydedildi");ST.curSec="rna";render()}
+  };
+}
+function editBirdDlg(b,isNew){
+  const gs=Object.keys(G());b=b||{id:"",geno:gs[0],pen:1,status:"aktif"};
+  dlg(`<h3>${isNew?"Yeni birey":esc(b.id)+" kimliği"}</h3>
+    <div class="fgrid">
+      <label class="f" style="grid-column:1/-1"><span>Kimlik (etiketteki numara)</span><input class="i mono" id="e_id" value="${esc(b.id)}" autocapitalize="characters"></label>
+      <label class="f"><span>Genotip</span><select class="i" id="e_geno">${gs.map(g=>`<option value="${esc(g)}" ${b.geno===g?"selected":""}>${esc(gname(g))}</option>`).join("")}</select></label>
+      <label class="f"><span>Kümes</span><input class="i num" id="e_pen" inputmode="numeric" value="${esc(b.pen)}"></label>
+      <label class="f"><span>Kanat halkası no</span><input class="i mono" id="e_wing" value="${esc(b.wing||"")}"></label>
+      <label class="f"><span>Cinsiyet</span><select class="i" id="e_sex">${["","erkek","dişi"].map(s=>`<option ${b.sex===s?"selected":""}>${s}</option>`).join("")}</select></label>
+      <label class="f"><span>Durum</span><select class="i" id="e_st">${["aktif","öldü","kesildi","çıkarıldı"].map(s=>`<option ${(b.status||"aktif")===s?"selected":""}>${s}</option>`).join("")}</select></label>
+      <label class="f"><span>Ölüm günü</span><input class="i num" id="e_dd" inputmode="numeric" value="${esc(b.deathDay??"")}"></label>
+      <label class="f"><span>Ölüm ağırlığı <span class="u">(g)</span></span><input class="i num" id="e_dw" inputmode="decimal" value="${esc(b.deathW??"")}"></label>
+      <label class="f"><span>Ölüm nedeni</span><input class="i" id="e_dc" value="${esc(b.deathCause||"")}"></label>
+    </div>
+    <p class="ref">Kimliği değiştirirsen tüm ölçümler yeni kimliğe taşınır ve bu bireyin QR etiketini yeniden basman gerekir. Ölü bireyin ağırlığı kümes FCR hesabında kazanca eklenir.</p>
+    ${isNew?"":`<button class="btn danger" id="e_del" type="button">Bu bireyi sil</button>`}`,
+  async()=>{
+    const nid=normId(val("e_id"));
+    if(!nid||!/^[A-Z0-9ÇĞİÖŞÜ._-]+$/.test(nid)){toast("Kimlik yalnızca harf, rakam, nokta, alt çizgi ve tire içerebilir");return false}
+    const info={geno:val("e_geno"),pen:Number(val("e_pen"))||b.pen,wing:val("e_wing"),sex:val("e_sex"),status:val("e_st"),deathDay:num(val("e_dd")),deathW:num(val("e_dw")),deathCause:val("e_dc")};
+    if(isNew||nid!==b.id){
+      if(ST.birds[nid]){toast(nid+" zaten var");return false}
+      const doc=deepMerge(isNew?{weeks:{},created:new Date().toISOString()}:clone(b),{...info,id:nid});
+      if(!await Store.patch("birds/"+nid,doc,true))return false;
+      if(!isNew){await Store.remove("birds/"+b.id);if(ST.cur===b.id)ST.cur=nid;toast(`${b.id} → ${nid} taşındı. Etiketi yeniden bas.`,5000)}else toast(nid+" eklendi");
+    }else{await Store.patch("birds/"+b.id,info);toast("Kimlik güncellendi")}
+    render();
+  },isNew?"Ekle":"Kaydet");
+  const del=$("#e_del");if(del)del.onclick=()=>dlg(`<h3>${esc(b.id)} silinsin mi?</h3><p>Bu bireyin tüm haftalık, kesim, et kalitesi ve RNA-seq kayıtları silinir. Geri alınamaz.</p>`,async()=>{await Store.remove("birds/"+b.id);ST.cur=null;toast(b.id+" silindi");render()},"Sil",true);
+}
+
+/* ============ BİREYLER ============ */
+function viewBirds(){
+  const f=ST.filter,ds=days();
+  if(!birdList().length)return `<section class="stack"><div class="row"><h2 style="flex:1">Bireyler</h2>${ST.canWrite?`<button class="btn" id="addBird">Birey ekle</button>`:""}</div><div class="empty">Henüz birey yok. Ayarlar → Bireyler ve QR etiketleri bölümünden toplu oluştur.</div></section>`;
+  let l=birdList();
+  if(f.g)l=l.filter(b=>b.geno===f.g);if(f.p)l=l.filter(b=>String(b.pen)===f.p);if(f.s)l=l.filter(b=>(b.status||"aktif")===f.s);
+  if(f.q){const q=normId(f.q);l=l.filter(b=>b.id.includes(q)||normId(b.wing).includes(q))}
+  return `<section class="stack">
+    <div class="row"><h2 style="flex:1">Bireyler <span class="muted small">${l.length}</span></h2>${ST.canWrite?`<button class="btn" id="addBird">Birey ekle</button>`:""}</div>
+    <div class="row">
+      <input class="i mono" id="fq" placeholder="Kimlik veya kanat no" value="${esc(f.q)}" style="flex:1;min-width:160px">
+      <select class="i" id="fg" style="width:auto"><option value="">Tüm genotipler</option>${Object.keys(G()).map(g=>`<option value="${esc(g)}" ${f.g===g?"selected":""}>${esc(gname(g))}</option>`).join("")}</select>
+      <select class="i" id="fp" style="width:auto"><option value="">Tüm kümesler</option>${penIds().map(p=>`<option value="${p}" ${f.p===String(p)?"selected":""}>Kümes ${p}</option>`).join("")}</select>
+      <select class="i" id="fs" style="width:auto"><option value="">Tüm durumlar</option>${["aktif","öldü","kesildi","çıkarıldı"].map(s=>`<option ${f.s===s?"selected":""}>${s}</option>`).join("")}</select>
+    </div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Kimlik</th><th>Kümes</th><th>Cinsiyet</th><th>Durum</th>${ds.map(x=>`<th class="n">${x}. gün</th>`).join("")}<th class="n">Fotoğraf</th></tr></thead><tbody>
+    ${l.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td><span class="tag ${esc(b.geno)}">${esc(b.id)}${pk(b)}</span>${b.rna?` <span class="pill warn">RNA</span>`:""}</td><td>${esc(b.pen)}</td><td>${esc(b.sex||"")}</td><td>${esc(b.status||"aktif")}</td>${ds.map(x=>`<td class="n">${fmt(wOf(b,x))}</td>`).join("")}<td class="n">${Object.values(b.weeks||{}).filter(w=>w.top).length}</td></tr>`).join("")}
+    </tbody></table></div></section>`;
+}
+BIND.bireyler=()=>{
+  const ab=$("#addBird");if(ab)ab.onclick=()=>editBirdDlg(null,true);
+  if(!$("#fq"))return;
+  const re=()=>{ST.filter={q:$("#fq").value,g:$("#fg").value,p:$("#fp").value,s:$("#fs").value};const pos=$("#fq").selectionStart;render();const q=$("#fq");if(q&&pos!=null){q.focus();q.setSelectionRange(pos,pos)}};
+  $("#fq").oninput=re;["#fg","#fp","#fs"].forEach(s=>$(s).onchange=()=>{re();document.activeElement.blur()});
+  document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open));
+};
+
+/* ============ KÜMES ============ */
+function viewPens(){
+  const ps=penIds();if(!ps.includes(ST.penSel))ST.penSel=ps[0];
+  const p=ST.penSel,ds=days(),stats=penStats(p),pg=penGeno(p),gs=Object.keys(G());
+  const colors={AT:cssv("--at"),RS:cssv("--rs")};
+  const series=[];gs.forEach(g=>ps.filter(x=>penGeno(x)===g).forEach(x=>series.push({pts:penStats(x).map(r=>[r.d,r.mean]),color:colors[g]||cssv("--accent"),wd:x===p?2.5:1.5,dash:x===p?null:"4 3",dots:x===p})));
+  const last=[...stats].reverse().find(r=>r.n);
+  const gsum=gs.map(g=>{const cf=ps.filter(x=>penGeno(x)===g).map(x=>[...penStats(x)].reverse().find(r=>r.cfcr!=null)?.cfcr).filter(x=>x!=null);return {g,cfcr:mean(cf),cfsd:sd(cf),n:cf.length}});
+  return `<section class="stack">
+    <h2>Kümesler</h2>
+    <div class="pens">${ps.map(x=>{const r=[...penStats(x)].reverse().find(y=>y.n);const g=penGeno(x);return `<button class="pen ${esc(g)}" data-pen="${x}" aria-pressed="${x===p}"><span class="pn">Kümes ${x}</span><span class="small">${esc(gname(g)||"atanmadı")}</span><span class="small muted">${penBirds(x).filter(b=>(b.status||"aktif")==="aktif").length} canlı · ${r?fmt(r.mean)+" g ("+r.d+". gün)":"tartım yok"}</span></button>`}).join("")}</div>
+    <div class="card"><h3>Genotip ortalaması: kümülatif FCR</h3>
+      <p class="small muted">Deney birimi kümestir; FCR her kümes için hesaplanır, genotip ortalaması kümeslerin ortalamasıdır.</p>
+      <div class="kpis">${gsum.map(s=>`<div class="kpi"><div class="v">${fmt(s.cfcr,3)}</div><div class="l">${esc(gname(s.g))} · ${s.n} kümes${s.cfsd!=null?" · SS "+fmt(s.cfsd,3):""}</div></div>`).join("")}</div>
+      <div style="margin-top:12px">${lineChart({series})}</div>
+      <div class="legend">${gs.map(g=>`<span><i style="border-color:${colors[g]||cssv("--accent")}"></i>${esc(gname(g))} kümesleri</span>`).join("")}<span>Seçili kümes kalın çizgi ve noktalarla gösterilir.</span></div>
+    </div>
+    <div class="card stack" data-form="pen">
+      <div class="row" style="justify-content:space-between"><h3>Kümes ${p} · ${esc(gname(pg))}</h3><span class="muted small">${last?`son tartım ${last.d}. gün, CV %${fmt(last.cv,1)}`:""}</span></div>
+      <p class="small muted">Her tartım gününde o döneme verilen yemi ve dönem sonunda yemlikte kalanı kg olarak gir. Ortalama ağırlık ve biyokütle birey kayıtlarından hesaplanır; ölü bireylerin ağırlığı kazanca eklenir.</p>
+      <div class="tablewrap"><table class="t"><thead><tr><th>Gün</th><th class="n">Tartılan</th><th class="n">Ort. ağırlık (g)</th><th class="n">CV (%)</th><th class="n">Günlük artış (g)</th><th>Verilen yem (kg)</th><th>Kalan yem (kg)</th><th class="n">Ölü</th><th class="n">FCR dönem</th><th class="n">FCR kümülatif</th><th>Sıcaklık (°C)</th><th>Nem (%)</th></tr></thead><tbody>
+      ${stats.map(r=>`<tr data-d="${r.d}"><td>${r.d}</td><td class="n">${r.n}/${r.alive}</td><td class="n">${fmt(r.mean)}</td><td class="n">${fmt(r.cv,1)}</td><td class="n">${fmt(r.adg,1)}</td>
+        <td>${r.d===ds[0]?`<span class="muted small">başlangıç</span>`:`<input class="i num" data-k="feed" inputmode="decimal" value="${esc(r.wk.feed??"")}">`}</td>
+        <td>${r.d===ds[0]?"":`<input class="i num" data-k="left" inputmode="decimal" value="${esc(r.wk.left??"")}">`}</td>
+        <td class="n">${r.deadN||""}</td><td class="n">${fmt(r.fcr,3)}</td><td class="n">${fmt(r.cfcr,3)}</td>
+        <td><input class="i num" data-k="temp" inputmode="decimal" value="${esc(r.wk.temp??"")}"></td><td><input class="i num" data-k="rh" inputmode="decimal" value="${esc(r.wk.rh??"")}"></td></tr>`).join("")}
+      </tbody></table></div>
+      <div class="row"><button class="btn primary" id="savePen">Kümes ${p} kaydını kaydet</button><button class="btn" id="penPoster" type="button">Kümes kapısı QR afişleri (PDF)</button></div>
+    </div></section>`;
+}
+BIND.kumes=()=>{
+  $("#penPoster").onclick=penPosterPDF;
+  document.querySelectorAll("[data-pen]").forEach(x=>x.onclick=()=>{if($('[data-form="pen"]')?.dataset.dirty==="1"){toast("Önce bu kümesi kaydet");return}ST.penSel=Number(x.dataset.pen);render()});
+  $("#savePen").onclick=async()=>{
+    const p=ST.penSel,weeks={};
+    document.querySelectorAll("tr[data-d]").forEach(tr=>{const o={};tr.querySelectorAll("[data-k]").forEach(i=>o[i.dataset.k]=i.value.trim()===""?"":String(num(i.value)??""));if(Object.keys(o).length)weeks["d"+tr.dataset.d]=o});
+    if(await Store.patch("pens/B"+p,{pen:p,geno:penGeno(p),weeks})){clearDirty("pen");toast(`Kümes ${p} kaydedildi`);render()}
+  };
+};
+
+/* ============ ET KALİTESİ ============ */
+function meatRows(){
+  const rows=[["Kesim ağırlığı (g)",b=>num(b.slaughter?.fastedW),0],["Karkas randımanı (%)",b=>sCalc(b.slaughter).yield,1],["Göğüs eti / karkas (%)",b=>sCalc(b.slaughter).breast,1],["But / karkas (%)",b=>sCalc(b.slaughter).thigh,1],["Abdominal yağ / canlı ağırlık (%)",b=>sCalc(b.slaughter).fat,2]];
+  FON("meat").forEach(f=>{if(["dm1","dm2","cm1","cm2"].includes(f.k)||ftype(f)==="text")return;rows.push([flabel(f),b=>num(b.meat?.[f.k]),2])});
+  rows.push(["Drip loss (%)",b=>mCalc(b.meat).drip,2],["Cooking loss (%)",b=>mCalc(b.meat).cook,2]);
+  return rows;
+}
+function viewMeat(){
+  const done=birdList().filter(b=>b.slaughter?.fastedW||Object.values(b.meat||{}).some(v=>v!==""&&v!=null));
+  const gs=Object.keys(G()),vis=meatRows().filter(r=>done.some(b=>r[1](b)!=null));
+  return `<section class="stack">
+    <h2>Kesim ve et kalitesi</h2>
+    <div class="card stack"><h3>Ölçüm gir</h3>
+      <p class="small muted">Kesim hattında etiketi telefon kamerasıyla okut ya da numarayı yaz; bireyin kesim veya et kalitesi bölümü açılır. Drip loss, karkas randımanı ve oranlar otomatik hesaplanır.</p>
+      <form class="row" id="mForm"><input class="i mono" id="mId" placeholder="Örnek: RS042" autocapitalize="characters" style="flex:1;min-width:130px"><select class="i" id="mSec" style="width:auto"><option value="kesim">Kesim</option><option value="et">Et kalitesi</option><option value="rna">RNA-seq</option></select><button class="btn primary">Aç</button><button class="btn" type="button" id="mScan">Etiketi fotoğrafla</button></form>
+    </div>
+    ${done.length?`<div class="card"><h3>Genotip ortalamaları (ort. ± SS, n)</h3><div class="tablewrap"><table class="t"><thead><tr><th>Özellik</th>${gs.map(g=>`<th class="n">${esc(gname(g))}</th>`).join("")}</tr></thead><tbody>
+      ${vis.map(r=>`<tr><td>${esc(r[0])}</td>${gs.map(g=>{const a=done.filter(b=>b.geno===g).map(r[1]).filter(x=>x!=null);return `<td class="n">${a.length?fmt(mean(a),r[2])+" ± "+fmt(sd(a),r[2])+` <span class="muted">(${a.length})</span>`:"—"}</td>`}).join("")}</tr>`).join("")}
+      </tbody></table></div><p class="ref">Tanımlayıcı özettir. Karşılaştırma için Excel'e aktarıp genotip ve cinsiyet sabit, kümes rastgele etkili karma model kur.</p></div>
+    <div class="card"><h3>Birey bazında</h3><div class="tablewrap"><table class="t"><thead><tr><th>Kimlik</th><th>Cinsiyet</th>${vis.map(r=>`<th class="n">${esc(r[0])}</th>`).join("")}</tr></thead><tbody>
+      ${done.map(b=>`<tr class="click" data-open="${esc(b.id)}"><td><span class="tag ${esc(b.geno)}">${esc(b.id)}${pk(b)}</span></td><td>${esc(b.sex||"")}</td>${vis.map(r=>`<td class="n">${fmt(r[1](b),r[2])}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div></div>`:`<div class="empty">Kesim yapılınca ortalamalar ve birey tablosu burada görünecek.</div>`}
+  </section>`;
+}
+BIND.et=()=>{
+  $("#mForm").onsubmit=e=>{e.preventDefault();openBird($("#mId").value,$("#mSec").value)};
+  $("#mScan").onclick=()=>liveScan($("#mSec").value);
+  document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open,"et"));
+};
+
+/* ============ RNA-seq ============ */
+let DEG=null;
+const candList=()=>(ST.config.cand||"").split(/[,\s]+/).filter(Boolean).map(up);
+function viewRna(){
+  const rb=birdList().filter(b=>b.rna),gs=Object.keys(G());
+  return `<section class="stack">
+    <h2>RNA-seq</h2>
+    <div class="card stack"><h3>Örnek seçimi</h3>
+      <p class="small muted" style="margin:0">Sıralanacak bireyler, tartım ve fotoğraf verisinden çıkan büyüme profiline göre önceden belirlenen kuralla ya da makine öğrenmesiyle (k-medoids, Isolation Forest) seçilir. Kural ve sonuç kaydedilir; aynı veriyle her zaman aynı bireyler çıkar.</p>
+      <div class="stack" id="selBody">${selBody()}</div>
+    </div>
+    <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Örnek bireyler <span class="muted small">${rb.length}</span></h3></div>
+      ${rb.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Kimlik</th><th>Kümes</th><th>Örnek kodu</th><th class="n">Kesim (g)</th><th class="n">RNA (ng/µL)</th><th class="n">A260/280</th><th class="n">A260/230</th><th class="n">RIN</th><th class="n">Okuma (milyon)</th><th class="n">Hizalanma (%)</th><th>SRA</th></tr></thead><tbody>
+      ${rb.map(b=>{const r=b.rnaseq||{};const low=num(r.rin)!=null&&num(r.rin)<7;return `<tr class="click" data-open="${esc(b.id)}"><td><span class="tag ${esc(b.geno)}">${esc(b.id)}</span></td><td>${esc(b.pen)}</td><td class="mono">${esc(r.code||"")}</td><td class="n">${fmt(num(b.slaughter?.fastedW)??wOf(b,days().slice(-1)[0]))}</td><td class="n">${esc(r.conc||"")}</td><td class="n">${esc(r.r280||"")}</td><td class="n">${esc(r.r230||"")}</td><td class="n">${low?`<span class="pill bad">${esc(r.rin)}</span>`:esc(r.rin||"")}</td><td class="n">${esc(r.clean||r.raw||"")}</td><td class="n">${esc(r.map||"")}</td><td class="mono">${esc(r.sra||"")}</td></tr>`}).join("")}
+      </tbody></table></div><p class="ref">RIN 7'nin altı kırmızı işaretlenir.</p>`:`<div class="empty">Henüz RNA-seq bireyi işaretlenmedi. Yukarıdaki örnek seçimiyle ya da birey kartındaki RNA-seq bölümünden seç.</div>`}
+    </div>
+    <div class="card stack"><div class="row" style="justify-content:space-between"><h3>Farklı ifade edilen genler (DESeq2)</h3><button class="btn" id="degUp">CSV yükle</button></div>
+      <p class="small muted">DESeq2 <span class="mono">results()</span> tablosunu CSV olarak yükle (sütunlar: gen adı, <span class="mono">log2FoldChange</span>, <span class="mono">padj</span>). Eşik: FDR &lt; 0,05 ve |log2FC| ≥ 1.</p>
+      <div id="degBox">${ST.rna?.file?`<p class="muted small">Yükleniyor: ${esc(ST.rna.file)}</p>`:`<div class="empty">Dizileme sonuçları gelince buraya yüklenecek.</div>`}</div>
+    </div>
+  </section>`;
+}
+function parseCSV(t){
+  t=t.replace(/^﻿/,"");const first=t.split("\n")[0];const sep=first.includes("\t")?"\t":first.includes(";")&&!first.includes(",")?";":",";
+  const rows=[];let r=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){r.push(f);f=""}else if(c==="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!=="\r")f+=c}
+  if(f||r.length){r.push(f);rows.push(r)}return rows;
+}
+function degFromText(t){
+  const rows=parseCSV(t);if(rows.length<2)return {error:"Dosyada satır yok"};const h=rows[0].map(x=>x.trim().toLowerCase());
+  const ix=n=>h.findIndex(x=>n.includes(x));
+  const gi=Math.max(0,ix(["gene","symbol","gene_name","genename","external_gene_name","gen",""]));
+  const li=ix(["log2foldchange","log2fc","logfc"]),pi=ix(["padj","fdr","qvalue","adj.p.val"]);
+  if(li<0||pi<0)return {error:"log2FoldChange ve padj sütunları bulunamadı"};
+  return rows.slice(1).map(r=>({g:(r[gi]||"").trim(),l:num(r[li]),p:num(r[pi])})).filter(x=>x.g&&x.l!=null);
+}
+function degHTML(d){
+  if(!d)return "";if(d.error)return `<div class="banner">${esc(d.error)}</div>`;
+  const sig=d.filter(x=>x.p!=null&&x.p<0.05&&Math.abs(x.l)>=1),upN=sig.filter(x=>x.l>0).length,dn=sig.length-upN;
+  const cand=candList(),cmap={};d.forEach(x=>{const k=up(x.g);if(cand.includes(k))cmap[k]=x});
+  const w=Math.max(300,Math.min(700,($("#main")?.clientWidth||680)-34)),h=300,pad={l:44,r:12,t:12,b:32};
+  const xm=Math.max(2,...d.map(x=>Math.abs(x.l)).filter(isFinite).sort((a,b)=>b-a).slice(0,5));
+  const yv=x=>x.p==null?0:Math.min(60,-Math.log10(Math.max(x.p,1e-300)));const ym=Math.max(5,...d.map(yv));
+  const X=v=>pad.l+(v+xm)/(2*xm)*(w-pad.l-pad.r),Y=v=>h-pad.b-v/ym*(h-pad.t-pad.b);
+  const sigSet=new Set(sig);const ns=d.filter(x=>!sigSet.has(x));const sample=ns.length>3000?ns.filter((_,i)=>i%Math.ceil(ns.length/3000)===0):ns;
+  const mut=cssv("--line"),upc=cssv("--bad"),dnc=cssv("--accent"),ac=cssv("--fg");
+  let s=`<g class="grid"><line x1="${X(-1)}" x2="${X(-1)}" y1="${pad.t}" y2="${h-pad.b}" stroke-dasharray="3 3"/><line x1="${X(1)}" x2="${X(1)}" y1="${pad.t}" y2="${h-pad.b}" stroke-dasharray="3 3"/><line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(-Math.log10(0.05))}" y2="${Y(-Math.log10(0.05))}" stroke-dasharray="3 3"/></g>`;
+  sample.forEach(x=>s+=`<circle cx="${X(x.l).toFixed(1)}" cy="${Y(yv(x)).toFixed(1)}" r="1.6" fill="${mut}"/>`);
+  sig.forEach(x=>s+=`<circle cx="${X(x.l).toFixed(1)}" cy="${Y(yv(x)).toFixed(1)}" r="2.2" fill="${x.l>0?upc:dnc}" fill-opacity=".75"/>`);
+  Object.values(cmap).forEach(x=>s+=`<circle cx="${X(x.l)}" cy="${Y(yv(x))}" r="4" fill="none" stroke="${ac}" stroke-width="1.5"/><text x="${X(x.l)+6}" y="${Y(yv(x))-4}" style="fill:${ac};font-size:11px">${esc(x.g)}</text>`);
+  for(let v=-Math.floor(xm);v<=xm;v+=Math.max(1,Math.round(xm/4)))s+=`<text x="${X(v)}" y="${h-12}" text-anchor="middle">${v}</text>`;
+  s+=`<text x="${w-pad.r}" y="${h-12}" text-anchor="end" style="font-size:11px">log2FC</text><text x="6" y="${pad.t+8}" style="font-size:11px">−log10 padj</text>`;
+  const other=gname(Object.keys(G()).find(g=>g!==ST.config.ctrl));
+  return `<div class="kpis"><div class="kpi"><div class="v">${fmt(d.length)}</div><div class="l">test edilen gen</div></div><div class="kpi"><div class="v" style="color:var(--bad)">${fmt(upN)}</div><div class="l">artan (${esc(other)} yönünde)</div></div><div class="kpi"><div class="v" style="color:var(--accent)">${fmt(dn)}</div><div class="l">azalan</div></div></div>
+  <svg class="chart" viewBox="0 0 ${w} ${h}" width="100%">${s}</svg>
+  <p class="ref">Yön, DESeq2 kontrastına bağlıdır; <span class="mono">results(dds, contrast=c("genotip","RS","AT"))</span> gibi kontrastı kendin doğrula.</p>
+  <div class="tablewrap"><table class="t"><thead><tr><th>Aday gen</th><th class="n">log2FC</th><th class="n">padj</th><th>Durum</th></tr></thead><tbody>${cand.map(c=>{const x=cmap[c];return `<tr><td class="mono">${esc(c)}</td><td class="n">${x?fmt(x.l,2):"—"}</td><td class="n">${x&&x.p!=null?x.p.toExponential(2):"—"}</td><td>${!x?`<span class="pill">tabloda yok</span>`:x.p!=null&&x.p<0.05&&Math.abs(x.l)>=1?`<span class="pill ${x.l>0?"bad":"ok"}">${x.l>0?"artan":"azalan"}</span>`:`<span class="pill">anlamsız</span>`}</td></tr>`}).join("")}</tbody></table></div>`;
+}
+BIND.rna=()=>{
+  document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open,"rna"));
+  bindSel();
+  $("#degUp").onclick=async()=>{
+    const f=await pickFile("#fileAny",".csv,.tsv,.txt,text/csv");if(!f)return;const t=await f.text();const d=degFromText(t);if(d.error){toast(d.error);return}
+    DEG=d;$("#degBox").innerHTML=degHTML(d);
+    let ref=null;
+    if(ST.mode==="db"){try{ref=await Store.putFile(new Blob([t],{type:"text/csv"}),`deg/${uid()}.csv`,"text/csv")}catch(e){toast("Dosya yüklenemedi; yalnızca bu görünümde")}}
+    else if(ST.mode==="local"){ref="local:"+uid();await IDB.put(ref,t)}
+    if(ref)await Store.patch("rna/deg",{file:f.name,asset:ref,at:new Date().toISOString()});
+  };
+  if(DEG)$("#degBox").innerHTML=degHTML(DEG)+`<p class="ref">${esc(ST.rna.file||"")}</p>`;
+  else if(ST.rna?.asset){const a=ST.rna.asset;(a.startsWith("local:")?IDB.get(a):fetch(photoSrc(a)).then(r=>r.ok?r.text():null)).then(t=>{if(!t)return;DEG=degFromText(t);const b=$("#degBox");if(b)b.innerHTML=degHTML(DEG)+`<p class="ref">${esc(ST.rna.file||"")}</p>`}).catch(()=>{})}
+};
+/* ============ Makine öğrenmesi: k-medoids (PAM) ve Isolation Forest ============
+   İkisi de deterministiktir: PAM'in başlangıcı BUILD adımıyla seçilir; Isolation Forest sabit tohumlu rastgele sayı üreteciyle kurulur. */
+function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const eucl=(a,b)=>Math.sqrt(a.reduce((s,v,i)=>s+(v-b[i])**2,0));
+function pam(X,k){
+  const n=X.length;if(n<k||k<1)return null;
+  const D=X.map(a=>X.map(b=>eucl(a,b)));
+  const med=[];const near=new Array(n).fill(Infinity);
+  /* BUILD: ilk medoid toplam uzaklığı en küçük nokta; sonrakiler toplam maliyeti en çok düşüren nokta */
+  let best=-1,bc=Infinity;for(let i=0;i<n;i++){const c=D[i].reduce((s,v)=>s+v,0);if(c<bc){bc=c;best=i}}med.push(best);for(let j=0;j<n;j++)near[j]=D[best][j];
+  while(med.length<k){let bi=-1,bg=-Infinity;for(let i=0;i<n;i++){if(med.includes(i))continue;let g=0;for(let j=0;j<n;j++)g+=Math.max(0,near[j]-D[i][j]);if(g>bg){bg=g;bi=i}}med.push(bi);for(let j=0;j<n;j++)near[j]=Math.min(near[j],D[bi][j])}
+  const cost=m=>{let c=0;for(let j=0;j<n;j++){let v=Infinity;for(const i of m)v=Math.min(v,D[i][j]);c+=v}return c};
+  /* SWAP: maliyeti düşüren medoid–nokta değişimleri, iyileşme kalmayana kadar */
+  let cur=cost(med);for(let it=0;it<50;it++){let imp=false;for(let a=0;a<k;a++)for(let h=0;h<n;h++){if(med.includes(h))continue;const m2=med.slice();m2[a]=h;const c2=cost(m2);if(c2<cur-1e-12){med.splice(0,k,...m2);cur=c2;imp=true}}if(!imp)break}
+  const lab=X.map((_,j)=>{let bi=0,bv=Infinity;med.forEach((i,c)=>{if(D[i][j]<bv){bv=D[i][j];bi=c}});return bi});
+  /* siluet katsayısı */
+  const sil=X.map((_,j)=>{const own=lab[j];const avg=c=>{const m=lab.map((l,i)=>l===c&&i!==j?D[j][i]:null).filter(v=>v!=null);return m.length?mean(m):0};const a=avg(own);let b=Infinity;for(let c=0;c<k;c++)if(c!==own&&lab.some(l=>l===c))b=Math.min(b,avg(c));if(!isFinite(b))return 0;const sz=lab.filter(l=>l===own).length;return sz<2?0:(b-a)/Math.max(a,b)});
+  return {med,lab,cost:cur,sil:mean(sil),D};
+}
+function bestPam(X,kmax=6){let best=null;for(let k=2;k<=Math.min(kmax,Math.floor(X.length/5));k++){const r=pam(X,k);if(r&&(!best||r.sil>best.sil+1e-9))best={...r,k}}return best}
+function isoForest(X,{trees=200,psi=64,seed=20261123}={}){
+  const n=X.length;if(n<8)return X.map(()=>null);const rnd=mulberry32(seed),d=X[0].length,sub=Math.min(psi,n);
+  const cN=m=>m<=1?0:2*(Math.log(m-1)+0.5772156649)-2*(m-1)/m,lim=Math.ceil(Math.log2(sub));
+  const build=(idx,h)=>{if(h>=lim||idx.length<=1)return {size:idx.length};const q=Math.floor(rnd()*d);let lo=Infinity,hi=-Infinity;idx.forEach(i=>{lo=Math.min(lo,X[i][q]);hi=Math.max(hi,X[i][q])});if(hi-lo<1e-12)return {size:idx.length};const p=lo+rnd()*(hi-lo);return {q,p,l:build(idx.filter(i=>X[i][q]<p),h+1),r:build(idx.filter(i=>X[i][q]>=p),h+1)}};
+  const forest=[];for(let t=0;t<trees;t++){const all=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[all[i],all[j]]=[all[j],all[i]]}forest.push(build(all.slice(0,sub),0))}
+  const path=(x,nd,h)=>nd.size!=null?h+cN(nd.size):path(x,x[nd.q]<nd.p?nd.l:nd.r,h+1);
+  return X.map(x=>Math.pow(2,-mean(forest.map(t=>path(x,t,0)))/cN(sub)));
+}
+
+/* ============ RNA-seq örnek seçimi ============
+   Kural kesimden önce belirlenir. Aynı veriyle her zaman aynı bireyleri verir (rastgelelik yok; eşitlikte kimlik sırası).
+   Özellikler genotip içinde medyan ve MAD ile standartlaştırılır (aykırı bireyler ölçeği bozmasın diye). */
+const SEL_DEF={n:4,res:2,mode:"temsili",male:true,spread:true,myo:true,myoCut:2,iso:true,isoCut:0.6};
+const SEL_FEATS={lw:"son tartım ağırlığı",MGR:"Gompertz maksimum büyüme hızı",ti:"büküm noktası yaşı",adg:"ortalama günlük artış"};
+function selOpts(){return Object.assign({},SEL_DEF,ST.rna?.sel?.opts||{},ST.selOpts||{})}
+function rnaFeat(b){
+  const ds=days(),last=ds[ds.length-1],pts=birdPts(b),lw=wOf(b,last),f=birdGomp(b),ok=f&&!f.edge&&f.r2!=null&&f.r2>0.9;
+  const adg=pts.length>=2&&lw!=null?(lw-pts[0][1])/(last-pts[0][0]):null;
+  return {lw,adg,MGR:ok?f.MGR:null,ti:ok?f.ti:null,A:ok?f.A:null,k:ok?f.k:null,n:pts.length,last};
+}
+function robustZ(vals){const md=median(vals);const mad=median(vals.map(v=>Math.abs(v-md)))*1.4826;const s=mad>0?mad:(sd(vals)||1);return v=>(v-md)/s}
+function pickSpread(list,k,cap,spread){
+  const sel=[],cnt={};
+  if(spread)for(const x of list){if(sel.length>=k)break;const p=String(x.b.pen);if((cnt[p]||0)<cap){sel.push(x);cnt[p]=(cnt[p]||0)+1}}
+  for(const x of list){if(sel.length>=k)break;if(!sel.includes(x))sel.push(x)}
+  return sel;
+}
+function computeSel(o){
+  o=o||selOpts();const out=[];
+  Object.keys(G()).forEach(g=>{
+    const all=birdList().filter(b=>b.geno===g),ex={gone:[],sex:[],nosex:[],nodata:[],myo:[],out:[]},pool=[];
+    all.forEach(b=>{
+      if(b.status==="öldü"||b.status==="çıkarıldı")return ex.gone.push(b);
+      if(o.male&&b.sex!=="erkek")return (b.sex?ex.sex:ex.nosex).push(b);
+      const m=b.meat||{},wb=num(m.wb),ws=num(m.ws);
+      if(o.myo&&((wb!=null&&wb>=o.myoCut)||(ws!=null&&ws>=o.myoCut)))return ex.myo.push(b);
+      const f=rnaFeat(b);if(f.lw==null)return ex.nodata.push(b);
+      pool.push({b,f,wb,ws});
+    });
+    const gompN=pool.filter(x=>x.f.MGR!=null).length;
+    const feats=pool.length&&gompN>=0.8*pool.length?["lw","MGR","ti"]:["lw","adg"];
+    let use=pool.filter(x=>feats.every(k=>x.f[k]!=null));pool.filter(x=>!use.includes(x)).forEach(x=>ex.nodata.push(x.b));
+    const Z={};feats.forEach(k=>Z[k]=robustZ(use.map(x=>x.f[k])));
+    use.forEach(x=>{x.z={};feats.forEach(k=>x.z[k]=Z[k](x.f[k]));x.d=Math.sqrt(feats.reduce((s,k)=>s+x.z[k]**2,0)/feats.length);x.idx=(x.z.lw+(x.z.MGR??x.z.adg))/2});
+    const outl=[];
+    if(o.iso){const sc=isoForest(use.map(x=>feats.map(k=>x.z[k])));use.forEach((x,i)=>x.iso=sc[i]);use.filter(x=>x.iso!=null&&x.iso>=o.isoCut).forEach(x=>{ex.out.push(x.b);outl.push(x)});use=use.filter(x=>!outl.includes(x))}
+    let ml=null;
+    const pens=[...new Set(use.map(x=>String(x.b.pen)))],byId=(a,b)=>a.b.id.localeCompare(b.b.id,"tr");
+    let sel=[],res=[];
+    if(o.mode==="uc"){
+      const hiN=Math.ceil(o.n/2),loN=o.n-hiN,cap=Math.max(1,Math.ceil(hiN/Math.max(1,pens.length)));
+      const hi=[...use].sort((a,b)=>b.idx-a.idx||byId(a,b)),lo=[...use].sort((a,b)=>a.idx-b.idx||byId(a,b));
+      const sh=pickSpread(hi,hiN,cap,o.spread);sh.forEach(x=>x.role="hızlı");
+      const sl=pickSpread(lo.filter(x=>!sh.includes(x)),loN,cap,o.spread);sl.forEach(x=>x.role="yavaş");sel=[...sh,...sl];
+      const rh=hi.filter(x=>!sel.includes(x)),rl=lo.filter(x=>!sel.includes(x));
+      for(let i=0;res.length<o.res&&(i<rh.length||i<rl.length);i++){if(rh[i]&&!res.includes(rh[i])&&res.length<o.res)res.push(Object.assign(rh[i],{role:"hızlı"}));if(rl[i]&&!res.includes(rl[i])&&res.length<o.res)res.push(Object.assign(rl[i],{role:"yavaş"}))}
+    }else if(o.mode==="ml"){
+      const X=use.map(x=>feats.map(k=>x.z[k])),bp=bestPam(X);
+      if(bp){const sizes=Array.from({length:bp.k},(_,c)=>bp.lab.filter(l=>l===c).length),big=sizes.indexOf(Math.max(...sizes)),mi=bp.med[big];
+        use.forEach((x,j)=>{x.cl=bp.lab[j]+1;x.dm=bp.D[mi][j]});
+        const mem=use.filter(x=>x.cl===big+1).sort((a,b)=>a.dm-b.dm||byId(a,b)),cap=Math.max(1,Math.ceil(o.n/Math.max(1,pens.length)));
+        sel=pickSpread(mem,o.n,cap,o.spread);res=mem.filter(x=>!sel.includes(x)).slice(0,o.res);[...sel,...res].forEach(x=>x.role="küme "+x.cl);
+        ml={k:bp.k,sil:bp.sil,sizes,big:big+1,medoid:use[mi].b.id};}
+    }else{
+      const ord=[...use].sort((a,b)=>a.d-b.d||byId(a,b)),cap=Math.max(1,Math.ceil(o.n/Math.max(1,pens.length)));
+      sel=pickSpread(ord,o.n,cap,o.spread);res=ord.filter(x=>!sel.includes(x)).slice(0,o.res);
+      [...sel,...res].forEach(x=>x.role="temsilî");
+    }
+    out.push({g,mode:o.mode,all:all.length,use,outl,ml,ex,feats,pens,sel,res,med:{lw:median(use.map(x=>x.f.lw))}});
+  });
+  return {opts:o,groups:out,last:days().slice(-1)[0]};
+}
+function selMethodText(S){
+  const o=S.opts,g0=S.groups[0],fe=(g0?.feats||["lw","MGR","ti"]).map(k=>SEL_FEATS[k]);
+  const fl=fe.length>1?fe.slice(0,-1).join(", ")+" ve "+fe.slice(-1):fe[0];
+  let t=`RNA-seq örnekleri, kesimden önce belirlenen bir kurala göre seçilmiştir. Her genotipte ${o.male?"erkek ":""}bireyler için ${fl} hesaplanmış; her özellik genotip içinde medyan ve ölçeklenmiş mutlak sapma medyanı (MAD × 1,4826) ile standartlaştırılmıştır. `;
+  if(o.iso)t+=`Aykırı büyüme profilleri, makine öğrenmesi yöntemlerinden Isolation Forest (200 ağaç, alt örnek 64, sabit tohum) ile belirlenmiş ve anomali skoru ${fmt(o.isoCut,2)} ve üzerinde olan bireyler dışlanmıştır. `;
+  if(o.mode==="ml"){const m=S.groups.map(g=>g.ml?`${gname(g.g)} için k = ${g.ml.k}, ortalama siluet ${fmt(g.ml.sil,2)}`:null).filter(Boolean).join("; ");t+=`Bireyler standartlaştırılmış büyüme profillerine göre denetimsiz makine öğrenmesi yöntemi k-medoids (PAM; BUILD başlangıcı ve SWAP iyileştirmesi, Öklid uzaklığı) ile kümelenmiş; küme sayısı 2–6 arasında ortalama siluet katsayısını en büyük yapan değer olarak seçilmiştir${m?` (${m})`:""}. Her genotipte en kalabalık kümenin medoidi ve medoide en yakın üyeleri seçilerek ${o.n} birey belirlenmiştir. `}
+  else t+=o.mode==="uc"?`Büyüme indeksi, standartlaştırılmış ${SEL_FEATS.lw} ile ${SEL_FEATS[fe.includes(SEL_FEATS.MGR)?"MGR":"adg"]} değerlerinin ortalaması olarak tanımlanmış; her genotipten indeksi en yüksek ${Math.ceil(o.n/2)} ve en düşük ${o.n-Math.ceil(o.n/2)} birey seçilmiştir. `:`Bireyin genotip büyüme profiline uzaklığı, standartlaştırılmış değerlerin kareler ortalamasının karekökü olarak hesaplanmış ve her genotipten bu uzaklığı en küçük ${o.n} birey seçilmiştir. `;
+  if(o.spread)t+=`Deney birimi kümes olduğundan seçimde aynı kümesten alınabilecek birey sayısı sınırlandırılmış, örnekler kümeslere dağıtılmıştır. `;
+  if(o.myo)t+=`Beyaz çizgilenme (WS) veya odunsu göğüs (WB) skoru ${o.myoCut} ve üzerinde olan bireyler, göğüs miyopatisinin transkriptom üzerindeki baskın etkisi nedeniyle dışlanmıştır. `;
+  t+=`Her genotip için ${o.res} yedek birey aynı sıralamadan belirlenmiştir. ${o.iso?"Isolation Forest sabit tohumla çalıştırıldığından sonuçlar tekrarlanabilir; bunun dışında seçimde rastgelelik kullanılmamış":"Seçimde rastgelelik kullanılmamış"}, eşitlik durumunda birey kimliği sırası esas alınmıştır.`;
+  return t;
+}
+function selChart(S){
+  const mw=($("#main")?.clientWidth||680)-34,w=Math.max(300,Math.min(760,mw)),h=w<500?250:310,pad={l:52,r:14,t:26,b:36};
+  const yk=S.groups[0]?.feats.includes("MGR")?"MGR":"adg",yl=yk==="MGR"?"Maks. büyüme hızı (g/gün)":"Ort. günlük artış (g/gün)";
+  const P=[];S.groups.forEach(gr=>[...gr.use,...(gr.outl||[])].forEach(x=>P.push([x.f.lw,x.f[yk]])));if(!P.length)return "";
+  let x0=Math.min(...P.map(p=>p[0])),x1=Math.max(...P.map(p=>p[0])),y0=Math.min(...P.map(p=>p[1])),y1=Math.max(...P.map(p=>p[1]));
+  const xs=niceStep((x1-x0||1)/4),ys=niceStep((y1-y0||1)/4);x0=Math.floor(x0/xs)*xs;x1=Math.ceil(x1/xs)*xs;y0=Math.floor(y0/ys)*ys;y1=Math.ceil(y1/ys)*ys;
+  const X=v=>pad.l+(v-x0)/(x1-x0||1)*(w-pad.l-pad.r),Y=v=>h-pad.b-(v-y0)/(y1-y0||1)*(h-pad.t-pad.b);
+  let s=`<g class="grid">`;for(let v=y0;v<=y1+1e-9;v+=ys)s+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  for(let v=x0;v<=x1+1e-9;v+=xs)s+=`<text x="${X(v)}" y="${h-16}" text-anchor="middle">${fmt(v)}</text>`;
+  s+=`<text x="${w-pad.r}" y="${h-2}" text-anchor="end" style="font-size:11px">Son tartım (${S.last}. gün, g)</text><text x="6" y="12" style="font-size:11px">${esc(yl)}</text></g>`;
+  const fg=cssv("--fg");
+  S.groups.forEach(gr=>{const c=cssv(gr.g==="AT"?"--at":gr.g==="RS"?"--rs":"--accent");
+    gr.use.forEach(x=>{if(!gr.sel.includes(x)&&!gr.res.includes(x))s+=`<circle cx="${X(x.f.lw).toFixed(1)}" cy="${Y(x.f[yk]).toFixed(1)}" r="2.6" fill="${c}" fill-opacity="${gr.ml&&x.cl!==gr.ml.big?".12":".32"}"/>`});
+    (gr.outl||[]).forEach(x=>{const a=X(x.f.lw),b=Y(x.f[yk]);if(isFinite(a)&&isFinite(b))s+=`<path d="M${(a-3.5).toFixed(1)},${(b-3.5).toFixed(1)}l7,7m0,-7l-7,7" stroke="${cssv("--bad")}" stroke-width="1.6"/>`});
+    gr.res.forEach(x=>s+=`<circle cx="${X(x.f.lw).toFixed(1)}" cy="${Y(x.f[yk]).toFixed(1)}" r="4.5" fill="none" stroke="${c}" stroke-width="1.6" stroke-dasharray="2 2"/>`);
+    gr.sel.forEach(x=>s+=`<circle cx="${X(x.f.lw).toFixed(1)}" cy="${Y(x.f[yk]).toFixed(1)}" r="5" fill="${c}" stroke="${fg}" stroke-width="1.4"/>${gr.mode==="uc"?`<text x="${(X(x.f.lw)+7).toFixed(1)}" y="${(Y(x.f[yk])-6).toFixed(1)}" style="fill:${fg};font-size:10.5px;font-family:var(--mono)">${esc(x.b.id)}</text>`:""}`);
+  });
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Aday bireylerin büyüme dağılımı ve seçilenler">${s}</svg>
+  <div class="legend"><span><i style="border-color:var(--fg);border-top-width:6px"></i>Seçilen</span><span><i style="border-color:var(--muted);border-top-style:dashed"></i>Yedek</span>${S.groups.some(g=>g.outl&&g.outl.length)?`<span style="color:var(--bad)">× Isolation Forest aykırı</span>`:""}${S.groups.some(g=>g.ml)?`<span>Soluk noktalar: seçilmeyen kümeler</span>`:""}${S.groups.map(gr=>`<span><i style="border-color:${cssv(gr.g==="AT"?"--at":gr.g==="RS"?"--rs":"--accent")}"></i>${esc(gname(gr.g))} adayları</span>`).join("")}</div>`;
+}
+function selTable(gr,ref){
+  const yk=gr.feats.includes("MGR");const row=(x,st)=>`<tr class="click" data-open="${esc(x.b.id)}"><td>${st==="sel"?`<span class="pill ok">seçildi</span>`:`<span class="pill">yedek</span>`}${x.role&&x.role!=="temsilî"?` <span class="small muted">${esc(x.role)}</span>`:""}</td><td><span class="tag ${esc(gr.g)}">${esc(x.b.id)}</span></td><td>${esc(x.b.pen)}</td><td class="n">${fmt(x.f.lw)}</td><td class="n">${yk?fmt(x.f.MGR,1):fmt(x.f.adg,1)}</td>${yk?`<td class="n">${fmt(x.f.ti,1)}</td>`:""}<td class="n">${fmt(gr.mode==="uc"?x.idx:gr.mode==="ml"?x.dm:x.d,2)}</td>${x.iso!=null?`<td class="n">${fmt(x.iso,2)}</td>`:"<td></td>"}<td class="n">${x.wb!=null||x.ws!=null?`${x.wb??"—"} / ${x.ws??"—"}`:`<span class="small muted">kesimde</span>`}</td><td>${x.b.rna?`<span class="pill warn">işaretli</span>`:""}</td></tr>`;
+  const e=gr.ex,exs=[[e.gone,"ölü/çıkarıldı"],[e.sex,"dişi"],[e.nosex,"cinsiyet girilmemiş"],[e.myo,"miyopati"],[e.nodata,"eksik tartım"],[e.out,"aykırı (IF)"]].filter(x=>x[0].length).map(x=>`${x[0].length} ${x[1]}`).join(", ");
+  return `<div class="stack" style="gap:6px"><h4 style="margin:0">${esc(gname(gr.g))} <span class="small muted">· ${gr.use.length} uygun aday / ${gr.all} birey · medyan ${fmt(gr.med.lw)} g${exs?` · dışlanan: ${esc(exs)}`:""}</span></h4>${gr.ml?`<p class="small" style="margin:0"><span class="pill ok">k-medoids</span> k = ${gr.ml.k} · siluet ${fmt(gr.ml.sil,2)} · küme büyüklükleri ${gr.ml.sizes.join(" / ")} · seçilen küme ${gr.ml.big} (medoid <span class="mono">${esc(gr.ml.medoid)}</span>)${ref?(()=>{const t=new Set(ref.sel.map(x=>x.b.id)),c=gr.sel.filter(x=>t.has(x.b.id)).map(x=>x.b.id);return ` · kural tabanlı (temsilî) seçimle ortak: ${c.length}/${gr.sel.length}${c.length?` (${c.map(esc).join(", ")})`:""}`})():""}</p>`:gr.mode==="ml"?`<p class="small muted" style="margin:0">Kümeleme için en az 10 uygun aday gerekir.</p>`:""}
+  ${gr.sel.length?`<div class="tablewrap"><table class="t"><thead><tr><th>Durum</th><th>Kimlik</th><th>Kümes</th><th class="n">Son tartım (g)</th><th class="n">${yk?"MGR (g/gün)":"Günlük artış (g)"}</th>${yk?`<th class="n">ti (gün)</th>`:""}<th class="n">${gr.mode==="uc"?"Büyüme indeksi":gr.mode==="ml"?"Medoide uzaklık":"Uzaklık"}</th><th class="n">IF skoru</th><th class="n">WB / WS</th><th></th></tr></thead><tbody>${gr.sel.map(x=>row(x,"sel")).join("")}${gr.res.map(x=>row(x,"res")).join("")}</tbody></table></div>`:`<div class="empty">Bu genotipte seçilebilecek birey yok.${e.nosex.length?" Önce bireylerin cinsiyetini gir.":""}</div>`}</div>`;
+}
+function selSaved(){const s=ST.rna?.sel;return s&&s.ids?s:null}
+function selBody(){
+  const o=selOpts(),S=computeSel(o),sv=selSaved(),cur=S.groups.flatMap(g=>g.sel.map(x=>x.b.id)).sort();
+  const same=sv&&JSON.stringify([...(sv.ids||[])].sort())===JSON.stringify(cur);
+  return `<div class="fgrid">
+      <label class="f"><span>Genotip başına birey</span><input class="i" id="so_n" type="number" min="1" max="20" value="${o.n}"></label>
+      <label class="f"><span>Yedek</span><input class="i" id="so_res" type="number" min="0" max="10" value="${o.res}"></label>
+      <label class="f" style="grid-column:span 2"><span>Seçim yöntemi</span><select class="i" id="so_mode"><option value="temsili" ${o.mode!=="uc"?"selected":""}>Temsilî (genotip medyanına en yakın)</option><option value="uc" ${o.mode==="uc"?"selected":""}>Uç fenotip (en hızlı ve en yavaş)</option><option value="ml" ${o.mode==="ml"?"selected":""}>Makine öğrenmesi (k-medoids)</option></select></label>
+    </div>
+    <div class="row small" style="gap:16px;flex-wrap:wrap">
+      <label class="row"><input type="checkbox" id="so_male" ${o.male?"checked":""}> Yalnız erkekler</label>
+      <label class="row"><input type="checkbox" id="so_spread" ${o.spread?"checked":""}> Kümeslere dağıt</label>
+      <label class="row"><input type="checkbox" id="so_myo" ${o.myo?"checked":""}> WB veya WS ≥ <input class="i" id="so_cut" type="number" min="0.5" max="3" step="0.5" value="${o.myoCut}" style="width:64px;padding:4px 6px"> olanları dışla</label>
+      <label class="row"><input type="checkbox" id="so_iso" ${o.iso?"checked":""}> Aykırıları dışla (Isolation Forest, skor ≥ <input class="i" id="so_isocut" type="number" min="0.5" max="0.8" step="0.01" value="${o.isoCut}" style="width:72px;padding:4px 6px">)</label>
+    </div>
+    ${selChart(S)}
+    ${(()=>{const T=o.mode==="ml"?computeSel({...o,mode:"temsili"}):null;return S.groups.map((g,i)=>selTable(g,T?T.groups[i]:null)).join("")})()}
+    <details class="sec"><summary>Yöntem metni (tez için)</summary><div class="body stack"><p id="selTxt" style="margin:0;line-height:1.55">${esc(selMethodText(S))}</p><div class="row"><button class="btn" id="selCopy" type="button">Metni kopyala</button></div></div></details>
+    ${sv?`<p class="small" style="margin:0">${same?`<span class="pill ok">Kayıtlı seçimle aynı</span>`:`<span class="pill warn">Kayıtlı seçimden farklı</span>`} Kayıtlı seçim: ${esc(trDate(sv.at?.slice(0,10)))} · ${sv.ids.map(i=>`<span class="mono">${esc(i)}</span>`).join(", ")}</p>`:""}
+    <div class="row"><button class="btn primary" id="selSave" type="button" ${cur.length?"":"disabled"}>Seçimi kaydet ve işaretle</button><span class="small muted">Seçilenler RNA-seq bireyi olarak işaretlenir; kural ve tarih kaydedilir.</span></div>`;
+}
+function bindSel(){
+  const box=$("#selBody");if(!box)return;
+  const upd=()=>{ST.selOpts={n:Math.max(1,Math.min(20,parseInt(val("so_n"))||4)),res:Math.max(0,Math.min(10,parseInt(val("so_res"))||0)),mode:val("so_mode"),male:$("#so_male").checked,spread:$("#so_spread").checked,myo:$("#so_myo").checked,myoCut:num(val("so_cut"))??2,iso:$("#so_iso").checked,isoCut:num(val("so_isocut"))??0.6};box.innerHTML=selBody();bindSel()};
+  ["so_n","so_res","so_mode","so_male","so_spread","so_myo","so_cut","so_iso","so_isocut"].forEach(i=>{const e=$("#"+i);if(e)e.onchange=upd});
+  box.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open,"rna"));
+  $("#selCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("#selTxt").textContent);toast("Yöntem metni kopyalandı")}catch(e){toast("Kopyalanamadı; metni seçip kopyala")}};
+  $("#selSave").onclick=()=>{
+    const S=computeSel(),ids=S.groups.flatMap(g=>g.sel.map(x=>x.b.id)),res=S.groups.flatMap(g=>g.res.map(x=>x.b.id)),old=birdList().filter(b=>b.rna&&!ids.includes(b.id));
+    dlg(`<h3>Seçim kaydedilsin mi?</h3><p>${S.groups.map(g=>`<b>${esc(gname(g.g))}:</b> ${g.sel.map(x=>esc(x.b.id)).join(", ")||"—"}`).join("<br>")}</p>${old.length?`<p class="small">Önceden işaretli olup bu seçimde olmayan ${old.length} bireyin işareti kaldırılacak: ${old.map(b=>esc(b.id)).join(", ")}</p>`:""}<p class="small muted">Kural, tarih ve yedekler de kaydedilir.</p>`,async()=>{
+      for(const b of old)await Store.patch("birds/"+b.id,{rna:false});
+      for(const id of ids)if(!ST.birds[id]?.rna)await Store.patch("birds/"+id,{rna:true});
+      await Store.patch("rna/deg",{sel:{at:new Date().toISOString(),opts:S.opts,ids,res,feats:S.groups[0]?.feats||[],text:selMethodText(S),rows:S.groups.flatMap(g=>[...g.sel.map(x=>[x,"seçildi"]),...g.res.map(x=>[x,"yedek"])].map(([x,st])=>({id:x.b.id,g:g.g,pen:x.b.pen,st,role:x.role,lw:x.f.lw,MGR:x.f.MGR,ti:x.f.ti,adg:x.f.adg,d:x.d,idx:x.idx,cl:x.cl,dm:x.dm,iso:x.iso})))}});
+      toast("Seçim kaydedildi");render();
+    },"Kaydet");
+  };
+}
+
+/* ============ AYARLAR ============ */
+function feRow(grp,f){
+  const t=ftype(f);
+  return `<tr data-k="${esc(f.k)}"><td><input type="checkbox" data-p="on" ${f.on!==false?"checked":""} aria-label="Açık"></td>${grp==="meat"?`<td><input class="i" data-p="g" value="${esc(f.g||"")}"></td>`:""}<td><input class="i" data-p="l" value="${esc(f.l)}" placeholder="Ölçümün adı"></td><td><input class="i" data-p="u" value="${esc(f.u||"")}" style="min-width:70px"></td>
+  <td><select class="i" data-p="t"><option value="num" ${t==="num"?"selected":""}>Sayı</option><option value="score" ${t==="score"?"selected":""}>Skor (liste)</option><option value="text" ${t==="text"?"selected":""}>Metin</option></select></td>
+  <td><input class="i mono" data-p="opts" value="${esc((f.opts||[]).join(", "))}" placeholder="0, 1, 2"></td>
+  <td><button class="btn ghost" data-mv="-1" type="button" aria-label="Yukarı taşı">↑</button><button class="btn ghost" data-mv="1" type="button" aria-label="Aşağı taşı">↓</button>${f.custom?`<button class="btn ghost" data-fedel type="button" style="color:var(--bad)">Sil</button>`:""}</td></tr>`;
+}
+function fieldEditor(grp){
+  const l=FL(grp);
+  return `<details class="sec" id="fe-${grp}" ${ST.openFE===grp?"open":""}><summary>${esc(GROUPS[grp])} <span class="pill">${l.filter(f=>f.on!==false).length}/${l.length} açık</span></summary><div class="body" data-form="fe-${grp}">
+    <p class="small muted">Adı, birimi ve türü düzeltebilir, sırasını değiştirebilir, kapatabilir ya da yeni ölçüm ekleyebilirsin. Ad değişse de girilmiş veriler korunur. Hazır ölçümler silinmez, kapatılır.</p>
+    <div class="tablewrap"><table class="t fe" id="fet-${grp}"><thead><tr><th>Açık</th>${grp==="meat"?"<th>Alt başlık</th>":""}<th>Ad</th><th>Birim</th><th>Tür</th><th>Skor seçenekleri</th><th></th></tr></thead><tbody>${l.map(f=>feRow(grp,f)).join("")}</tbody></table></div>
+    <div class="row"><button class="btn" data-feadd="${grp}" type="button">Ölçüm ekle</button><button class="btn primary" data-fesave="${grp}" type="button">Kaydet</button><button class="btn ghost" data-ferst="${grp}" type="button">Varsayılana dön</button></div>
+  </div></details>`;
+}
+function readFE(grp){
+  const old=FL(grp);
+  return [...document.querySelectorAll(`#fet-${grp} tbody tr`)].map(tr=>{
+    const k=tr.dataset.k,o=clone(old.find(f=>f.k===k)||{k,custom:true});
+    const g=p=>tr.querySelector(`[data-p="${p}"]`);
+    o.on=g("on").checked;o.l=g("l").value.trim()||"Adsız ölçüm";o.u=g("u").value.trim();
+    if(g("g"))o.g=g("g").value.trim()||"Diğer";
+    const t=g("t").value;
+    if(t==="score"){o.opts=g("opts").value.split(/[;,]+/).map(s=>s.trim()).filter(Boolean).map(s=>{const n=num(s);return n!=null&&/^-?\d+([.,]\d+)?$/.test(s)?n:s});if(!o.opts.length)o.opts=[0,1,2,3];delete o.t}
+    else{delete o.opts;if(t==="text")o.t="text";else delete o.t}
+    if(!o.u)delete o.u;
+    return o;
+  });
+}
+function viewSettings(){
+  const c=ST.config,n=birdList().length,gs=Object.keys(G()),pc=Number(c.penCount)||6;
+  const first=birdList()[0];
+  return `<section class="stack">
+  <h2>Ayarlar</h2>
+  <div class="card stack" data-form="cfg"><h3>Deneme</h3>
+    <div class="fgrid">
+      <label class="f" style="grid-column:1/-1"><span>Deneme adı</span><input class="i" id="c_trial" value="${esc(c.trial)}"></label>
+      <label class="f"><span>Civciv yerleştirme (0. gün)</span><input class="i" type="date" id="c_start" value="${esc(c.startDate||"")}"></label>
+      <label class="f"><span>Tartım günleri</span><input class="i mono" id="c_days" value="${esc(days().join(", "))}"></label>
+      <label class="f"><span>Kümes sayısı</span><input class="i num" id="c_pens" inputmode="numeric" value="${pc}"></label>
+      ${gs.map(g=>`<label class="f"><span>${esc(g)} kodlu genotipin adı</span><input class="i" id="c_g_${esc(g)}" value="${esc(gname(g))}"></label>`).join("")}
+    </div>
+    <div class="sub">Hedef canlı ağırlık eğrileri (g)</div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Genotip</th>${days().map(d=>`<th>${d}. gün</th>`).join("")}</tr></thead><tbody>${gs.map(g=>`<tr><td>${esc(gname(g))}</td>${days().map(d=>`<td><input class="i num" data-tg="${esc(g)}:${d}" inputmode="decimal" value="${esc(c.targets?.[g]?.[d]??"")}"></td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    <p class="ref">Varsayılan değerler tez önerisindeki Cobb500 (2022) tablosu ve Anadolu-T için 42. gün ≈ 2790 g'dır. Ross 308 hedefleriyle güncelle.</p>
+    <div class="row"><button class="btn primary" id="saveCfg">Deneme ayarlarını kaydet</button></div>
+  </div>
+
+  <div class="card stack"><h3>Ölçümler (trait listesi)</h3>
+    ${Object.keys(GROUPS).map(fieldEditor).join("")}
+  </div>
+
+  <div class="card stack"><h3>Bireyler ve QR etiketleri</h3>
+    ${n?`<p class="small">${n} birey kayıtlı: ${gs.map(g=>`${esc(gname(g))} ${birdList().filter(b=>b.geno===g).length}`).join(" · ")}. Tek bir bireyin kimliğini düzeltmek için Bireyler sekmesinde satıra dokun, sonra "Kimliği düzenle".</p>`:""}
+    <p class="small muted">Her kümese bir genotip ve birey sayısı ver. Kimlikler genotip başına sıralı verilir (AT001…, RS001…). Kümesleri genotiplere deneme planına göre önceden rastgele ata.</p>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Kümes</th><th>Genotip</th><th>Birey sayısı</th></tr></thead><tbody>
+      ${Array.from({length:pc},(_,i)=>i+1).map(p=>`<tr><td>${p}</td><td><select class="i" id="sp_g${p}">${gs.map(g=>`<option value="${esc(g)}" ${(penGeno(p)||(p<=Math.ceil(pc/2)?gs[1]||gs[0]:gs[0]))===g?"selected":""}>${esc(gname(g))}</option>`).join("")}</select></td><td><input class="i num" id="sp_n${p}" inputmode="numeric" value="${penBirds(p).length||40}"></td></tr>`).join("")}
+    </tbody></table></div>
+    <div class="row"><button class="btn ${n?"":"primary"}" id="mkBirds">${n?"Eksik bireyleri ekle":"Bireyleri oluştur"}</button><button class="btn" id="impBirds">Listeden içe aktar (CSV)</button></div>
+
+    <div class="sub">QR etiketi</div>
+    <div class="seg" role="group"><button data-qm="url" aria-pressed="${c.qrMode!=="id"}">Bağlantılı (önerilen)</button><button data-qm="id" aria-pressed="${c.qrMode==="id"}">Yalnız numara</button></div>
+    ${c.qrMode!=="id"?`<ol class="steps"><li>QR, bu sayfanın bağlantısını ve bireyin numarasını taşır.</li><li>Telefonun kendi kamerasını aç, QR'a tut, çıkan bağlantıya dokun: KümesTakip o bireyin kartıyla açılır.</li><li>Açılan sayfada "Ziyaretçi" ya da "Kullanıcı" seçilir. Sayfayı ana ekrana eklersen (Paylaş → Ana Ekrana Ekle) daha hızlı açılır.</li><li>Etiket en az 15 mm olmalı; 16–18 mm rahat okunur.</li></ol>
+    ${SITE_URL?`<p class="small">QR'lardaki bağlantı: <span class="mono" style="word-break:break-all">${esc(SITE_URL)}</span></p>`:`<p class="banner">Bu sayfa henüz internette yayında değil. QR'ları sayfa yayınlandıktan sonra, yayındaki adresten bas.</p>`}`:`<p class="ref">Yalnız numara: kod küçük kalır (12 mm yeter) ama telefon kamerası kartı açmaz; Okut sekmesindeki "Etiketin fotoğrafını çek" düğmesi gerekir.</p>`}
+    <div class="row"><label class="f" style="width:150px"><span>QR boyutu (mm)</span><input class="i num" id="qrSize" value="${c.qrMode!=="id"?16:12}" inputmode="decimal"></label><button class="btn primary" id="pdfBtn" ${n?"":"disabled"}>Birey etiketlerini indir (PDF)</button><button class="btn" id="penPosterS" type="button">Kümes kapısı afişlerini indir (PDF)</button></div>
+    ${first?`<div class="row"><div style="width:110px;border-radius:6px;overflow:hidden">${qrSVG(qrText(first.id))}</div><span class="small muted">Örnek: ${esc(first.id)}<br><span class="mono" style="word-break:break-all">${esc(qrText(first.id))}</span></span></div>`:""}
+  </div>
+
+  <div class="card stack"><h3>Dışa aktar ve yedek</h3>
+    <p class="small muted">Excel dosyası R ve SPSS için uzun formattadır: her satır bir birey × gün. Fotoğraflar ZIP içinde genotip klasörlerinde, <span class="mono">AT017_21gün_üst.jpg</span> adıyla gelir.</p>
+    <div class="row"><button class="btn primary" id="xlsxBtn" ${n?"":"disabled"}>Excel'e aktar</button><button class="btn" id="zipBtn" ${n?"":"disabled"}>Fotoğrafları indir (ZIP)</button><button class="btn" id="jsonBtn" ${n?"":"disabled"}>Tam yedek (JSON)</button><button class="btn" id="jsonIn">Yedekten geri yükle</button></div>
+  </div>
+  <div class="card stack"><h3>Telefona kur</h3>
+    ${isStandalone()?`<p class="small"><span class="pill ok">Kurulu</span> Uygulama ana ekrandan açılmış.</p>`:installEvt?`<p class="small muted">Uygulamayı ana ekrana ekle; simgesinden açılır, çekim olmasa da son kayıtlarla çalışır.</p><div class="row"><button class="btn primary" id="installBtn">Telefona kur</button></div>`:`<p class="small muted">${/iphone|ipad|ipod/i.test(navigator.userAgent)?`iPhone'da: Safari'de bu sayfayı aç → alttaki <b>Paylaş</b> simgesi → <b>Ana Ekrana Ekle</b>.`:`Android'de: Chrome menüsü (⋮) → <b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>.`}</p>`}
+    <p class="ref">Çekim yokken: son eşitlenen kayıtlar ve daha önce açılan fotoğraflar görünür, yeni tartım ve fotoğraflar telefonda bekletilir ve bağlantı gelince kendiliğinden gönderilir. İlk açılış ve ilk giriş için bir kez internet gerekir.</p>
+  </div>
+  <div class="card stack"><h3>Hesap</h3><p class="small muted">${ST.mode==="db"?`Kullanıcı olarak giriş yapıldı. Ziyaretçiler yalnızca birey kimliğini, fotoğrafları ve girilmiş verileri görür; kayıt giremez.`:`Veritabanı bağlantısı kurulmadı; KURULUM.md dosyasındaki adımları izle.`}</p><div class="row"><button class="btn" id="logoutBtn">Çıkış yap</button><button class="btn" id="asVisitor">Ziyaretçi görünümüne bak</button></div></div>
+  </section>`;
+}
+BIND.ayar=()=>{
+  $("#saveCfg").onclick=async()=>{
+    const ds=val("c_days").split(/[,\s;]+/).map(Number).filter(x=>isFinite(x)&&x>=0);
+    const c={trial:val("c_trial"),startDate:val("c_start"),days:[...new Set(ds)].sort((a,b)=>a-b),penCount:Math.max(1,Math.min(50,parseInt(val("c_pens"))||6)),geno:{},targets:{}};
+    Object.keys(G()).forEach(g=>c.geno[g]=val("c_g_"+g)||g);
+    document.querySelectorAll("[data-tg]").forEach(x=>{const [g,d]=x.dataset.tg.split(":");(c.targets[g]=c.targets[g]||{})[d]=num(x.value)});
+    ST.config.days=c.days;ST.config.targets={};
+    if(await Store.patch("config/main",c)){clearDirty("cfg");toast("Deneme ayarları kaydedildi");render()}
+  };
+  Object.keys(GROUPS).forEach(grp=>{
+    const tb=$(`#fet-${grp} tbody`),form=()=>tb.closest("[data-form]");
+    const bindRows=()=>{
+      tb.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const tr=b.closest("tr");const dir=Number(b.dataset.mv);if(dir<0&&tr.previousElementSibling)tr.parentNode.insertBefore(tr,tr.previousElementSibling);if(dir>0&&tr.nextElementSibling)tr.parentNode.insertBefore(tr.nextElementSibling,tr);form().dataset.dirty="1"});
+      tb.querySelectorAll("[data-fedel]").forEach(b=>b.onclick=()=>{b.closest("tr").remove();form().dataset.dirty="1"});
+    };
+    bindRows();
+    document.querySelector(`[data-feadd="${grp}"]`).onclick=()=>{const last=FL(grp).slice(-1)[0];tb.insertAdjacentHTML("beforeend",feRow(grp,{k:"c"+uid(),l:"",custom:true,on:true,g:grp==="meat"?(last?.g||"Diğer"):undefined}));bindRows();tb.lastElementChild.querySelector('[data-p="l"]').focus();form().dataset.dirty="1"};
+    document.querySelector(`[data-fesave="${grp}"]`).onclick=async()=>{const arr=readFE(grp);ST.openFE=grp;if(await Store.patch("config/main",{fields:{[grp]:arr}})){clearDirty("fe-"+grp);toast(GROUPS[grp]+" kaydedildi");render()}};
+    document.querySelector(`[data-ferst="${grp}"]`).onclick=()=>dlg(`<h3>${esc(GROUPS[grp])} varsayılana dönsün mü?</h3><p class="small">Adlar ve sıra ilk hâline döner, eklediğin ölçümler listeden çıkar. Girilmiş veriler silinmez.</p>`,async()=>{ST.openFE=grp;await Store.patch("config/main",{fields:{[grp]:defaultFields(grp)}});clearDirty("fe-"+grp);toast("Varsayılana dönüldü");render()},"Varsayılana dön",true);
+  });
+  document.querySelectorAll("[data-qm]").forEach(b=>b.onclick=async()=>{await Store.patch("config/main",{qrMode:b.dataset.qm});render()});
+  $("#mkBirds").onclick=makeBirds;$("#penPosterS").onclick=penPosterPDF;$("#impBirds").onclick=importBirds;$("#pdfBtn").onclick=labelPDF;
+  $("#xlsxBtn").onclick=exportXLSX;$("#zipBtn").onclick=exportZIP;$("#jsonBtn").onclick=exportJSON;$("#jsonIn").onclick=importJSON;
+  $("#logoutBtn").onclick=logout;
+  const ib=$("#installBtn");if(ib)ib.onclick=async()=>{installEvt.prompt();const r=await installEvt.userChoice.catch(()=>null);installEvt=null;if(r?.outcome==="accepted")toast("Uygulama kuruldu");render()};
+  $("#asVisitor").onclick=()=>{ST.role="visitor";ST.canWrite=false;ST.cur=null;render()};
+};
+async function makeBirds(){
+  const add={},cnt={},pc=Number(ST.config.penCount)||6;
+  birdList().forEach(b=>{const k=parseInt(b.id.replace(/^\D+/,""));if(isFinite(k))cnt[b.geno]=Math.max(cnt[b.geno]||0,k)});
+  for(let p=1;p<=pc;p++){const g=val("sp_g"+p),n=parseInt(val("sp_n"+p))||0;const have=penBirds(p).length;
+    for(let i=have;i<n;i++){cnt[g]=(cnt[g]||0)+1;const id=g+String(cnt[g]).padStart(3,"0");add[id]={id,geno:g,pen:p,sex:"",status:"aktif",wing:"",weeks:{},created:new Date().toISOString()}}}
+  const k=Object.keys(add).length;if(!k){toast("Eklenecek birey yok");return}
+  dlg(`<h3>${k} birey oluşturulacak</h3><p>${Object.keys(G()).map(g=>`${esc(gname(g))}: ${Object.values(add).filter(b=>b.geno===g).length}`).join(" · ")}</p><p class="small muted">Sonra etiket sayfasını PDF olarak indirip basabilirsin.</p>`,async()=>{toast("Oluşturuluyor…",8000);await Store.bulkSet("birds",add);toast(`${k} birey oluşturuldu`);render()},"Oluştur");
+}
+async function importBirds(){
+  const f=await pickFile("#fileAny",".csv,.txt,text/csv");if(!f)return;const rows=parseCSV(await f.text());const h=rows[0].map(x=>x.trim().toLocaleLowerCase("tr-TR"));
+  const ix=n=>h.findIndex(x=>n.includes(x));const ii=ix(["id","kimlik","kod","numara"]),gi=ix(["genotip","genotype","geno"]),pi=ix(["kümes","kumes","pen","bölme"]),wi=ix(["kanat","kanat no","wing"]),si=ix(["cinsiyet","sex"]);
+  if(ii<0){toast("CSV'de 'kimlik' sütunu yok");return}
+  const add={};rows.slice(1).forEach(r=>{const id=normId(r[ii]);if(!id)return;const g=up((gi>=0?r[gi]:id.slice(0,2))||"").trim().slice(0,2);add[id]=deepMerge(clone(ST.birds[id]||{weeks:{},status:"aktif"}),{id,geno:g,pen:Number(r[pi])||"",wing:wi>=0?r[wi]:"",sex:si>=0?(r[si]||"").toLocaleLowerCase("tr-TR"):""})});
+  dlg(`<h3>${Object.keys(add).length} birey içe aktarılacak</h3><p class="small muted">Var olan bireylerin kimlik bilgisi güncellenir, ölçümleri korunur.</p>`,async()=>{await Store.bulkSet("birds",add);toast("İçe aktarıldı");render()},"İçe aktar");
+}
+async function saveFile(name,data){
+  if(DL){try{await DL.save({filename:name,data});toast(name+" indirildi")}catch(e){if(e.code!=="declined")toast("İndirilemedi: "+(e.message||e.code))}return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function svgImage(svg,w,h){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;const t=svg.replace("<svg ",`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" `);im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(t)})}
+async function penPosterPDF(){
+  toast("Afişler hazırlanıyor…",8000);await loadScript(LIB.pdf);try{await document.fonts.ready}catch(e){}
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});const W=1240,H=1754,BAND=470;
+  const hero=await svgImage(heroSVG("hero",Math.round(420*BAND/W)),W,BAND).catch(()=>null);
+  const icon=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src="icons/icon-192.png"});
+  const F="'Public Sans', system-ui, sans-serif",D="'Bricolage Grotesque', 'Public Sans', sans-serif";
+  let first=true;
+  for(const p of penIds()){
+    const g=penGeno(p),gc={AT:"#a36f00",RS:"#2a62b8"}[g]||"#1f6b4f";
+    const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+    x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+    if(hero)x.drawImage(hero,0,0,W,BAND);else{x.fillStyle="#1f6b4f";x.fillRect(0,0,W,BAND)}
+    if(icon)x.drawImage(icon,84,70,72,72);
+    x.textAlign="left";x.fillStyle="#ffffff";x.font=`700 54px ${D}`;x.fillText("KümesTakip",176,124);
+    x.textAlign="center";x.fillStyle="#18211b";x.font=`700 220px ${D}`;x.fillText("Kümes "+p,W/2,BAND+235);
+    let yy=BAND+280;
+    if(g){x.font=`700 54px ${F}`;const t=gname(g),tw=x.measureText(t).width+90;x.fillStyle=gc;x.beginPath();x.roundRect(W/2-tw/2,yy,tw,92,46);x.fill();x.fillStyle="#fff";x.fillText(t,W/2,yy+64);yy+=92}
+    const q=qrObj(qrText("K"+p)),n=q.getModuleCount(),qs=520,m=qs/(n+8),qx=(W-qs)/2,qy=yy+56;
+    x.fillStyle="#fff";x.strokeStyle="#d6ddd8";x.lineWidth=4;x.beginPath();x.roundRect(qx-24,qy-24,qs+48,qs+48,28);x.fill();x.stroke();
+    x.fillStyle="#18211b";for(let r=0;r<n;r++)for(let cc=0;cc<n;cc++)if(q.isDark(r,cc))x.fillRect(Math.floor(qx+(cc+4)*m),Math.floor(qy+(r+4)*m),Math.ceil(m),Math.ceil(m));
+    x.fillStyle="#3d4a41";x.font=`600 42px ${F}`;x.fillText("Kümes bilgileri ve bireylerin gelişimi için",W/2,qy+qs+100);
+    x.fillStyle="#56635a";x.font=`400 40px ${F}`;x.fillText("telefonunuzun kamerasıyla okutun.",W/2,qy+qs+152);
+    x.fillStyle="#e6ebe7";x.fillRect(84,H-110,W-168,2);
+    x.fillStyle="#8a968d";x.font=`400 28px ${F}`;x.textAlign="left";x.fillText(PUBLIC_URL.replace(/^https:\/\//,""),84,H-60);x.textAlign="right";x.fillText("K"+p,W-84,H-60);
+    if(!first)doc.addPage();first=false;
+    doc.addImage(c.toDataURL("image/jpeg",0.93),"JPEG",0,0,210,297);
+  }
+  await saveFile("Kumes_kapisi_QR.pdf",doc.output("blob"));
+}
+async function labelPDF(){
+  toast("PDF hazırlanıyor…",8000);await loadScript(LIB.pdf);
+  const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
+  const qs=num(val("qrSize"))||16,cw=Math.max(32,qs+22),ch=qs+6,mx=10,my=10,cols=Math.floor((210-2*mx)/cw),rows=Math.floor((297-2*my)/ch);
+  let i=0;
+  for(const b of birdList()){
+    if(i&&i%(cols*rows)===0)doc.addPage();
+    const k=i%(cols*rows),x=mx+(k%cols)*cw,y=my+Math.floor(k/cols)*ch;
+    const q=qrObj(qrText(b.id)),n=q.getModuleCount(),m=qs/(n+4);
+    doc.setDrawColor(200);doc.rect(x,y,cw-1,ch-1);
+    doc.setFillColor(0,0,0);
+    for(let r=0;r<n;r++){let c=0;while(c<n){if(!q.isDark(r,c)){c++;continue}let e=c;while(e<n&&q.isDark(r,e))e++;doc.rect(x+1+(c+2)*m,y+2+(r+2)*m,(e-c)*m+0.01,m+0.01,"F");c=e}}
+    doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(b.id,x+qs+3,y+ch/2);
+    doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.text("Kümes "+b.pen,x+qs+3,y+ch/2+4.2);
+    i++;
+  }
+  await saveFile("QR_etiketleri.pdf",doc.output("blob"));
+}
+const photoName=(b,d,t)=>`${b.id}_${d}gün_${t}.jpg`;
+function longRows(){
+  const ex=FON("weekly");const out=[];
+  birdList().forEach(b=>days().forEach(d=>{const w=b.weeks?.["d"+d];if(!w)return;const r={"Kimlik":b.id,"Genotip":gname(b.geno),"Kümes":b.pen,"Cinsiyet":b.sex||"","Gün":d,"Tarih":trDate(w.date),"Canlı ağırlık (g)":num(w.w)};ex.forEach(m=>r[flabel(m)]=ftype(m)==="text"?(w[m.k]||""):num(w[m.k]));r["Üstten alan (cm²)"]=num(w.area);r["Üstten fotoğraf"]=w.top?photoName(b,d,"üst"):"";r["Yandan fotoğraf"]=w.side?photoName(b,d,"yan"):"";r["Not"]=w.note||"";out.push(r)}));
+  return out;
+}
+async function exportXLSX(){
+  toast("Excel hazırlanıyor…",8000);await loadScript(LIB.xlsx);const X=window.XLSX,wb=X.utils.book_new();
+  const add=(n,rows)=>X.utils.book_append_sheet(wb,X.utils.json_to_sheet(rows.length?rows:[{"Kayıt yok":""}]),n);
+  add("Bireyler",birdList().map(b=>({"Kimlik":b.id,"Genotip":gname(b.geno),"Kümes":b.pen,"Kanat no":b.wing||"","Cinsiyet":b.sex||"","Durum":b.status||"aktif","Ölüm günü":b.deathDay??"","Ölüm ağırlığı (g)":b.deathW??"","Ölüm nedeni":b.deathCause||"","RNA-seq":b.rna?"evet":""})));
+  add("Haftalık",longRows());
+  const pr=[];penIds().forEach(p=>penStats(p).forEach(r=>pr.push({"Kümes":p,"Genotip":gname(penGeno(p)),"Gün":r.d,"Tartılan":r.n,"Canlı":r.alive,"Ort. ağırlık (g)":r.mean,"CV (%)":r.cv,"Günlük artış (g)":r.adg,"Biyokütle (g)":r.bio,"Tüketilen yem (g)":r.feed,"Ölü":r.deadN,"Ölü ağırlığı (g)":r.deadW,"FCR dönem":r.fcr,"FCR kümülatif":r.cfcr,"Sıcaklık (°C)":num(r.wk.temp),"Nem (%)":num(r.wk.rh)})));
+  add("Kümes FCR",pr);
+  add("Kesim",birdList().filter(b=>b.slaughter).map(b=>{const c=sCalc(b.slaughter);const r={"Kimlik":b.id,"Genotip":gname(b.geno),"Kümes":b.pen,"Cinsiyet":b.sex||"","Kesim tarihi":trDate(b.slaughter.date)};FL("slaughter").forEach(m=>r[flabel(m)]=ftype(m)==="text"?(b.slaughter[m.k]||""):num(b.slaughter[m.k]));Object.assign(r,{"Karkas randımanı (%)":c.yield,"Göğüs eti / karkas (%)":c.breast,"But / karkas (%)":c.thigh,"Abdominal yağ / canlı ağırlık (%)":c.fat});return r}));
+  add("Et kalitesi",birdList().filter(b=>b.meat).map(b=>{const c=mCalc(b.meat);const r={"Kimlik":b.id,"Genotip":gname(b.geno),"Kümes":b.pen,"Cinsiyet":b.sex||""};FL("meat").forEach(f=>r[(f.g?f.g+": ":"")+flabel(f)]=ftype(f)==="text"?(b.meat[f.k]||""):num(b.meat[f.k]));r["Drip loss (%)"]=c.drip;r["Cooking loss (%)"]=c.cook;return r}));
+  add("RNA-seq",birdList().filter(b=>b.rna||b.rnaseq).map(b=>{const r={"Kimlik":b.id,"Genotip":gname(b.geno),"Kümes":b.pen,"Cinsiyet":b.sex||"","Seçildi":b.rna?"evet":""};FL("rna").forEach(f=>r[flabel(f)]=ftype(f)==="text"?(b.rnaseq?.[f.k]||""):num(b.rnaseq?.[f.k]));return r}));
+  {const sv=selSaved();add("RNA-seq seçimi",sv?[...sv.rows.map(r=>({"Kimlik":r.id,"Genotip":gname(r.g),"Kümes":r.pen,"Durum":r.st,"Rol":r.role||"","Son tartım (g)":r.lw,"MGR (g/gün)":r.MGR,"ti (gün)":r.ti,"Günlük artış (g)":r.adg,"Profil uzaklığı":r.d,"Büyüme indeksi":r.idx,"Küme (k-medoids)":r.cl??"","Medoide uzaklık":r.dm??"","Isolation Forest skoru":r.iso??""})),{},{"Kimlik":"Kayıt tarihi","Genotip":trDate(sv.at.slice(0,10))},{"Kimlik":"Yöntem","Genotip":sv.text}]:[])}
+  add("Gompertz",birdList().map(b=>{const f=birdGomp(b);return f?{"Kimlik":b.id,"Genotip":gname(b.geno),"Kümes":b.pen,"Cinsiyet":b.sex||"","A (g)":f.A,"k (1/gün)":f.k,"ti (gün)":f.ti,"Wi (g)":f.Wi,"Maks. büyüme hızı (g/gün)":f.MGR,"R²":f.r2,"Tartım sayısı":f.n}:null}).filter(Boolean));
+  const ap=areaPairs(null);add("Görüntü-ağırlık",ap.map(p=>({"Kimlik":p.b,"Genotip":gname(p.g),"Gün":p.d,"Alan (cm²)":p.a,"Canlı ağırlık (g)":p.y,"Tahmin (g)":predictW(p.g,p.a)})));
+  const buf=X.write(wb,{type:"array",bookType:"xlsx"});
+  await saveFile(`KümesTakip_${todayISO()}.xlsx`,new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+}
+async function exportZIP(){
+  await loadScript(LIB.zip);const z=new window.JSZip();let n=0,fail=0;
+  const jobs=[];birdList().forEach(b=>Object.entries(b.weeks||{}).forEach(([dk,w])=>[["top","üst"],["side","yan"]].forEach(([s,t])=>{if(w[s])jobs.push({ref:w[s],name:`${gname(b.geno)}/${photoName(b,dk.slice(1),t)}`})})));
+  if(!jobs.length){toast("Fotoğraf yok");return}
+  for(const j of jobs){
+    toast(`Fotoğraflar toplanıyor ${n+fail+1}/${jobs.length}`,8000);
+    try{let blob=null;const r=j.ref;
+      if(r.startsWith("local:")||r.startsWith("pend:"))blob=await IDB.get(r);
+      else if(r.startsWith("demo:"))blob=new Blob([decodeURIComponent(demoPhoto(r).split(",")[1])],{type:"image/svg+xml"});
+      else if(r.startsWith("mem:"))blob=await (await fetch(r.slice(4))).blob();
+      else{const x=await fetch(photoSrc(r));if(x.ok)blob=await x.blob()}
+      if(blob){z.file(r.startsWith("demo:")?j.name.replace(".jpg",".svg"):j.name,blob);n++}else fail++}catch(e){fail++}
+  }
+  const out=await z.generateAsync({type:"blob"});await saveFile(`KümesTakip_fotoğraflar_${todayISO()}.zip`,out);if(fail)toast(`${fail} fotoğraf alınamadı`);
+}
+async function exportJSON(){await saveFile(`KümesTakip_yedek_${todayISO()}.json`,JSON.stringify({v:2,at:new Date().toISOString(),birds:ST.birds,pens:ST.pens,config:ST.config,rna:ST.rna},null,1))}
+async function importJSON(){
+  const f=await pickFile("#fileAny",".json,application/json");if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(e){toast("Geçersiz yedek dosyası");return}
+  if(!d.birds){toast("Yedekte birey verisi yok");return}
+  dlg(`<h3>Yedek geri yüklensin mi?</h3><p>${Object.keys(d.birds).length} birey, ${Object.keys(d.pens||{}).length} kümes kaydı. Aynı kimlikli kayıtların üzerine yazılır.</p>`,async()=>{await Store.bulkSet("birds",d.birds);await Store.bulkSet("pens",d.pens||{});if(d.config)await Store.patch("config/main",d.config);toast("Yedek yüklendi");render()},"Geri yükle",true);
+}
+
+/* ============ ANALİZ: Gompertz büyüme eğrisi ============ */
+function solve3(M,v){const a=M.map((r,i)=>[...r,v[i]]);for(let i=0;i<3;i++){let p=i;for(let j=i+1;j<3;j++)if(Math.abs(a[j][i])>Math.abs(a[p][i]))p=j;[a[i],a[p]]=[a[p],a[i]];if(Math.abs(a[i][i])<1e-12)return null;for(let j=0;j<3;j++){if(j===i)continue;const f=a[j][i]/a[i][i];for(let c=i;c<4;c++)a[j][c]-=f*a[i][c]}}return [a[0][3]/a[0][0],a[1][3]/a[1][1],a[2][3]/a[2][2]]}
+/* W(t) = A · exp(−exp(−k·(t − ti)))  — A: asimptotik ağırlık, k: büyüme hızı sabiti, ti: büküm noktası yaşı */
+const gomp=(p,t)=>p[0]*Math.exp(-Math.exp(-p[1]*(t-p[2])));
+function fitGompertz(pts){
+  pts=pts.filter(p=>p[1]!=null&&isFinite(p[1]));if(pts.length<4)return null;
+  const ys=pts.map(p=>p[1]),maxW=Math.max(...ys),ym=mean(ys),sst=ys.reduce((s,y)=>s+(y-ym)**2,0);
+  const lim=[maxW*1.02,maxW*12];
+  const clampP=p=>[Math.min(Math.max(p[0],lim[0]),lim[1]),Math.min(Math.max(p[1],0.003),0.3),Math.min(Math.max(p[2],1),150)];
+  const sse=p=>pts.reduce((s,[t,y])=>s+(y-gomp(p,t))**2,0);
+  let best=null;
+  for(const [fa,k0,t0] of [[2,0.04,35],[3,0.03,45],[1.4,0.06,28],[5,0.025,60]]){
+    let p=clampP([maxW*fa,k0,t0]),lam=1e-2,cur=sse(p);
+    for(let it=0;it<250;it++){
+      const JTJ=[[0,0,0],[0,0,0],[0,0,0]],JTr=[0,0,0];
+      for(const [t,y] of pts){const e=Math.exp(-p[1]*(t-p[2])),g=Math.exp(-e),J=[g,p[0]*g*e*(t-p[2]),-p[0]*g*e*p[1]],r=y-p[0]*g;for(let i=0;i<3;i++){JTr[i]+=J[i]*r;for(let j=0;j<3;j++)JTJ[i][j]+=J[i]*J[j]}}
+      const d=solve3(JTJ.map((r,i)=>r.map((v,j)=>i===j?v*(1+lam)+1e-9:v)),JTr);if(!d)break;
+      const np=clampP([p[0]+d[0],p[1]+d[1],p[2]+d[2]]),ns=sse(np);
+      if(ns<cur){const rel=(cur-ns)/(cur||1);p=np;cur=ns;lam=Math.max(lam/3,1e-7);if(rel<1e-10)break}else{lam*=4;if(lam>1e8)break}
+    }
+    if(!best||cur<best.sse)best={p,sse:cur};
+  }
+  const [A,k,ti]=best.p;
+  return {A,k,ti,Wi:A/Math.E,MGR:A*k/Math.E,r2:sst?1-best.sse/sst:null,n:pts.length,edge:A>=lim[1]*0.99||ti>=149};
+}
+const birdPts=b=>days().map(d=>[d,wOf(b,d)]).filter(p=>p[1]!=null);
+const gCache=new Map();
+function birdGomp(b){const pts=birdPts(b);if(pts.length<5)return null;const key=b.id+"|"+pts.map(p=>p.join(":")).join(",");if(!gCache.has(key))gCache.set(key,fitGompertz(pts));return gCache.get(key)}
+const gompCurve=(f,x0,x1)=>{const o=[];for(let t=x0;t<=x1;t++)o.push([t,gomp([f.A,f.k,f.ti],t)]);return o};
+
+/* ============ ANALİZ: fotoğraftan alan ve ağırlık ============ */
+/* Arka plan, kenar şeridinin medyan rengidir; ondan renkçe uzak pikseller Otsu eşiğiyle ayrılır, ortadaki en büyük leke birey kabul edilir. */
+function segmentBird(canvas){
+  const W=canvas.width,H=canvas.height,s=Math.min(1,500/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s),N=w*h;
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(canvas,0,0,w,h);
+  const img=x.getImageData(0,0,w,h),d=img.data;
+  const band=Math.max(2,Math.round(Math.min(w,h)*0.04)),R=[],Gc=[],B=[];
+  for(let y=0;y<h;y++)for(let i=0;i<w;i++){if(y>=band&&y<h-band&&i>=band&&i<w-band)continue;const o=(y*w+i)*4;R.push(d[o]);Gc.push(d[o+1]);B.push(d[o+2])}
+  const br=median(R),bgc=median(Gc),bb=median(B);
+  const dist=new Uint8Array(N),hist=new Array(256).fill(0);
+  for(let i=0;i<N;i++){const o=i*4,v=Math.min(255,Math.round(Math.hypot(d[o]-br,d[o+1]-bgc,d[o+2]-bb)/1.733));dist[i]=v;hist[v]++}
+  let sum=0;for(let i=0;i<256;i++)sum+=i*hist[i];let sB=0,wB=0,bestV=0,thr=40;
+  for(let i=0;i<256;i++){wB+=hist[i];if(!wB)continue;const wF=N-wB;if(!wF)break;sB+=i*hist[i];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)**2;if(v>bestV){bestV=v;thr=i}}
+  thr=Math.max(thr,18);
+  const lab=new Int32Array(N).fill(-1),q=new Int32Array(N),comps=[];
+  for(let i=0;i<N;i++){
+    if(dist[i]<=thr||lab[i]!==-1)continue;
+    let qh=0,qt=0,n=0,edge=0,sx=0,sy=0;q[qt++]=i;lab[i]=comps.length;
+    while(qh<qt){const p=q[qh++],px=p%w,py=(p/w)|0;n++;sx+=px;sy+=py;if(px===0||py===0||px===w-1||py===h-1)edge++;
+      if(px>0){const nb=p-1;if(lab[nb]===-1&&dist[nb]>thr){lab[nb]=comps.length;q[qt++]=nb}}
+      if(px<w-1){const nb=p+1;if(lab[nb]===-1&&dist[nb]>thr){lab[nb]=comps.length;q[qt++]=nb}}
+      if(py>0){const nb=p-w;if(lab[nb]===-1&&dist[nb]>thr){lab[nb]=comps.length;q[qt++]=nb}}
+      if(py<h-1){const nb=p+w;if(lab[nb]===-1&&dist[nb]>thr){lab[nb]=comps.length;q[qt++]=nb}}}
+    comps.push({n,edge,cx:sx/n/w,cy:sy/n/h});
+  }
+  let bi=-1,bs=-1;
+  comps.forEach((k,i)=>{if(k.n<N*0.003)return;const cen=1-Math.min(1,Math.hypot(k.cx-.5,k.cy-.5)*1.6);const sc=k.n*(k.edge>k.n*0.02?0.15:1)*(0.5+cen);if(sc>bs){bs=sc;bi=i}});
+  if(bi<0)return null;
+  for(let i=0;i<N;i++){const o=i*4;if(lab[i]===bi){d[o]=Math.min(255,d[o]*0.4+150);d[o+1]=d[o+1]*0.5;d[o+2]=d[o+2]*0.4}else{d[o]*=0.3;d[o+1]*=0.3;d[o+2]*=0.3}}
+  x.putImageData(img,0,0);
+  return {px:comps[bi].n/(s*s),share:comps[bi].n/N,preview:c.toDataURL("image/jpeg",0.7),longSide:Math.max(W,H)};
+}
+/* ============ Derin öğrenme: DeepLab v3 ile birey segmentasyonu ============
+   Model: DeepLab v3 (PASCAL VOC, 21 sınıf), MediaPipe Image Segmenter ile tarayıcıda çalışır; fotoğraf telefondan çıkmaz.
+   Hayvan sınıflarının (kuş, kedi, inek, köpek, at, koyun) birleşimi birey maskesi kabul edilir; üstten çekilen civcivleri model bazen başka hayvan sınıfına koyar. */
+const DLM={lib:"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs",wasm:"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm",model:"https://storage.googleapis.com/mediapipe-models/image_segmenter/deeplab_v3/float32/1/deeplab_v3.tflite",animals:new Set([3,8,10,12,13,17]),seg:null,busy:null,failed:null};
+async function dlSegmenter(){
+  if(DLM.seg)return DLM.seg;if(DLM.busy)return DLM.busy;
+  DLM.busy=(async()=>{const m=await import(DLM.lib);const fs=await m.FilesetResolver.forVisionTasks(DLM.wasm);
+    DLM.seg=await m.ImageSegmenter.createFromOptions(fs,{baseOptions:{modelAssetPath:DLM.model,delegate:"CPU"},runningMode:"IMAGE",outputCategoryMask:true,outputConfidenceMasks:false});return DLM.seg})();
+  try{return await DLM.busy}catch(e){DLM.busy=null;DLM.failed=e.message||String(e);throw e}
+}
+async function segmentBirdDL(canvas){
+  const W=canvas.width,H=canvas.height,s=Math.min(1,512/Math.max(W,H)),w=Math.round(W*s),h=Math.round(H*s),N=w*h;
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(canvas,0,0,w,h);
+  const seg=await dlSegmenter();const r=seg.segment(c);const mk=r.categoryMask;const raw=mk.getAsUint8Array();const mw=mk.width,mh=mk.height;
+  const cls=new Uint8Array(N);for(let yy=0;yy<h;yy++)for(let xx=0;xx<w;xx++)cls[yy*w+xx]=raw[Math.min(mh-1,Math.floor(yy*mh/h))*mw+Math.min(mw-1,Math.floor(xx*mw/w))];
+  mk.close();
+  const fg=i=>DLM.animals.has(cls[i]);
+  const lab=new Int32Array(N).fill(-1),q=new Int32Array(N),comps=[];
+  for(let i=0;i<N;i++){if(!fg(i)||lab[i]!==-1)continue;let qh=0,qt=0,n=0,edge=0,sx=0,sy=0,bird=0;q[qt++]=i;lab[i]=comps.length;
+    while(qh<qt){const p=q[qh++],px=p%w,py=(p/w)|0;n++;sx+=px;sy+=py;if(cls[p]===3)bird++;if(px===0||py===0||px===w-1||py===h-1)edge++;
+      for(const nb of [px>0?p-1:-1,px<w-1?p+1:-1,py>0?p-w:-1,py<h-1?p+w:-1])if(nb>=0&&lab[nb]===-1&&fg(nb)){lab[nb]=comps.length;q[qt++]=nb}}
+    comps.push({n,edge,bird,cx:sx/n/w,cy:sy/n/h})}
+  let bi=-1,bs=-1;comps.forEach((k,i)=>{if(k.n<N*0.003)return;const cen=1-Math.min(1,Math.hypot(k.cx-.5,k.cy-.5)*1.6);const sc=k.n*(k.edge>k.n*0.05?0.3:1)*(0.5+cen);if(sc>bs){bs=sc;bi=i}});
+  if(bi<0)return null;
+  const img=x.getImageData(0,0,w,h),d=img.data;
+  for(let i=0;i<N;i++){const o=i*4;if(lab[i]===bi){d[o]=Math.min(255,d[o]*0.4+150);d[o+1]=d[o+1]*0.5;d[o+2]=d[o+2]*0.4}else{d[o]*=0.3;d[o+1]*=0.3;d[o+2]*=0.3}}
+  x.putImageData(img,0,0);
+  return {px:comps[bi].n/(s*s),share:comps[bi].n/N,preview:c.toDataURL("image/jpeg",0.7),longSide:Math.max(W,H),method:"dl",birdShare:comps[bi].bird/comps[bi].n};
+}
+/* Ayarlardaki yönteme göre; derin öğrenme yüklenemez ya da bireyi bulamazsa klasik yönteme düşer */
+async function segmentAuto(canvas){
+  if((ST.config.segMethod||"dl")==="dl"){try{const r=await segmentBirdDL(canvas);if(r)return r}catch(e){console.warn("DeepLab kullanılamadı:",e)}}
+  const r=segmentBird(canvas);if(r)r.method="otsu";return r;
+}
+const segName=m=>m==="dl"?"derin öğrenme (DeepLab v3)":m==="otsu"?"klasik (Otsu eşikleme)":"";
+
+function areaCm2(seg){const c=ST.config.calib;if(!seg||!c||!num(c.pxPerCm))return null;const ppc=num(c.pxPerCm)*seg.longSide/(num(c.longSide)||1600);return seg.px/(ppc*ppc)}
+function areaPairs(g){const o=[];birdList().forEach(b=>{if(g&&b.geno!==g)return;days().forEach(d=>{const w=b.weeks?.["d"+d];const a=num(w?.area),y=num(w?.w);if(a>0&&y>0)o.push({a,y,b:b.id,d,g:b.geno})})});return o}
+function fitLog(pairs){if(pairs.length<3)return null;const X=pairs.map(p=>Math.log(p.a)),Y=pairs.map(p=>Math.log(p.y)),mx=mean(X),my=mean(Y);let sxy=0,sxx=0;X.forEach((x,i)=>{sxy+=(x-mx)*(Y[i]-my);sxx+=(x-mx)**2});if(!sxx)return null;const b=sxy/sxx;return {a:my-b*mx,b}}
+/* ln(ağırlık) = a + b · ln(alan); doğrulama, bireyler 5 kata bölünerek yapılır (aynı bireyin haftaları aynı katta kalır) */
+function fitArea(pairs){
+  if(pairs.length<5)return null;const m=fitLog(pairs);if(!m)return null;
+  const pred=pairs.map(p=>Math.exp(m.a+m.b*Math.log(p.a))),ym=mean(pairs.map(p=>p.y));
+  const sst=pairs.reduce((s,p)=>s+(p.y-ym)**2,0),sse=pairs.reduce((s,p,i)=>s+(p.y-pred[i])**2,0);
+  const ids=[...new Set(pairs.map(p=>p.b))],ape=[];
+  if(ids.length>=5)for(let f=0;f<5;f++){const te=new Set(ids.filter((_,i)=>i%5===f));const mm=fitLog(pairs.filter(p=>!te.has(p.b)));if(!mm)continue;pairs.filter(p=>te.has(p.b)).forEach(p=>ape.push(Math.abs(Math.exp(mm.a+mm.b*Math.log(p.a))-p.y)/p.y))}
+  return {...m,r2:sst?1-sse/sst:null,rmse:Math.sqrt(sse/pairs.length),mape:mean(pairs.map((p,i)=>Math.abs(p.y-pred[i])/p.y))*100,cvMape:ape.length?mean(ape)*100:null,n:pairs.length,birds:ids.length};
+}
+function predictW(g,area){if(!(area>0))return null;const m=fitArea(areaPairs(g))||fitArea(areaPairs(null));return m?Math.exp(m.a+m.b*Math.log(area)):null}
+function scatterChart({groups,xLabel,yLabel}){
+  const mw=($("#main")?.clientWidth||680)-34,w=Math.max(300,Math.min(760,mw)),h=w<500?230:280,pad={l:56,r:16,t:16,b:34};
+  let xmax=0,ymax=0;groups.forEach(g=>g.pts.forEach(([x,y])=>{xmax=Math.max(xmax,x);ymax=Math.max(ymax,y)}));if(!xmax||!ymax)return "";
+  const xs=niceStep(xmax/4),ys=niceStep(ymax/4);xmax=Math.ceil(xmax/xs)*xs;ymax=Math.ceil(ymax/ys)*ys;
+  const X=v=>pad.l+v/xmax*(w-pad.l-pad.r),Y=v=>h-pad.b-v/ymax*(h-pad.t-pad.b);
+  let s=`<g class="grid">`;for(let v=0;v<=ymax+1e-9;v+=ys)s+=`<line x1="${pad.l}" x2="${w-pad.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${pad.l-6}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  for(let v=0;v<=xmax+1e-9;v+=xs)s+=`<text x="${X(v)}" y="${h-14}" text-anchor="middle">${fmt(v)}</text>`;
+  s+=`<text x="${w-pad.r}" y="${h-2}" text-anchor="end" style="font-size:11px">${esc(xLabel)}</text><text x="6" y="11" style="font-size:11px">${esc(yLabel)}</text></g>`;
+  groups.forEach(g=>{g.pts.forEach(([x,y])=>s+=`<circle cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="${g.color}" fill-opacity=".55"/>`);
+    if(g.curve&&g.curve.length)s+=`<path d="${g.curve.filter(p=>p[0]<=xmax&&p[1]<=ymax).map((p,i)=>(i?"L":"M")+X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${g.color}" stroke-width="2.2"/>`});
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Alan ve ağırlık ilişkisi">${s}</svg>`;
+}
+async function imageCanvas(src){const r=await fetch(src);if(!r.ok)throw new Error("Fotoğraf alınamadı");const bm=await createImageBitmap(await r.blob());const c=document.createElement("canvas");const s=Math.min(1,1600/Math.max(bm.width,bm.height));c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);return c}
+async function recomputeAreas(){
+  if(!ST.config.calib?.pxPerCm){toast("Önce kalibrasyon yap");return}
+  let done=0,fail=0;const jobs=[];
+  birdList().forEach(b=>days().forEach(d=>{const w=b.weeks?.["d"+d];if(w?.top&&!/^demo:/.test(w.top))jobs.push([b,d,w.top])}));
+  if(!jobs.length){toast("Üstten çekilmiş fotoğraf yok");return}
+  const byBird={};
+  for(const [b,d,ref] of jobs){
+    toast(`Alanlar hesaplanıyor ${done+fail+1}/${jobs.length}`,8000);
+    try{const seg=await segmentAuto(await imageCanvas(photoSrc(ref)));const a=areaCm2(seg);if(a){(byBird[b.id]=byBird[b.id]||{})["d"+d]={area:Math.round(a*10)/10,areaPx:Math.round(seg.px),segm:seg.method};done++}else fail++}catch(e){fail++}
+  }
+  for(const [id,weeks] of Object.entries(byBird))await Store.patch("birds/"+id,{weeks});
+  toast(`${done} fotoğrafın alanı hesaplandı${fail?`, ${fail} fotoğraf okunamadı`:""}`,5000);render();
+}
+function calibDlg(){
+  pickFile("#filePhoto","image/*").then(async f=>{
+    if(!f)return;const {canvas}=await compress(f,1600);
+    dlg(`<h3>Kalibrasyon</h3><p class="small">Fotoğrafta uzunluğunu bildiğin iki noktaya sırayla dokun (örneğin cetvelde 0 ve 10 cm, ya da 5 cm'lik karenin iki köşesi).</p>
+      <div style="position:relative"><canvas id="calC" style="width:100%;border-radius:6px;touch-action:manipulation"></canvas></div>
+      <label class="f"><span>İki nokta arasındaki gerçek uzunluk (cm)</span><input class="i num" id="calCm" inputmode="decimal" value="10"></label>
+      <p class="small muted" id="calInfo">0/2 nokta seçildi</p>`,
+    async()=>{const pts=calibDlg.pts||[];const cm=num(val("calCm"));if(pts.length<2||!(cm>0)){toast("İki nokta seç ve uzunluğu yaz");return false}
+      const px=Math.hypot(pts[0][0]-pts[1][0],pts[0][1]-pts[1][1]);
+      await Store.patch("config/main",{calib:{pxPerCm:Math.round(px/cm*100)/100,longSide:Math.max(canvas.width,canvas.height),date:todayISO()}});toast("Kalibrasyon kaydedildi");render()},"Kaydet");
+    const cv=$("#calC");cv.width=canvas.width;cv.height=canvas.height;const x=cv.getContext("2d");calibDlg.pts=[];
+    const draw=()=>{x.drawImage(canvas,0,0);x.lineWidth=Math.max(3,cv.width/250);x.strokeStyle="#ff3b30";x.fillStyle="#ff3b30";calibDlg.pts.forEach(p=>{x.beginPath();x.arc(p[0],p[1],x.lineWidth*3,0,7);x.fill()});if(calibDlg.pts.length===2){x.beginPath();x.moveTo(...calibDlg.pts[0]);x.lineTo(...calibDlg.pts[1]);x.stroke()}};
+    draw();
+    cv.onclick=e=>{const r=cv.getBoundingClientRect(),p=[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height];if(calibDlg.pts.length>=2)calibDlg.pts=[];calibDlg.pts.push(p);draw();
+      $("#calInfo").textContent=calibDlg.pts.length===2?`${fmt(Math.hypot(calibDlg.pts[0][0]-calibDlg.pts[1][0],calibDlg.pts[0][1]-calibDlg.pts[1][1]))} piksel`:`${calibDlg.pts.length}/2 nokta seçildi`};
+  });
+}
+
+/* ============ ANALİZ sekmesi ============ */
+function viewAnaliz(){
+  const gs=Object.keys(G()),colOf=g=>cssv(g==="AT"?"--at":g==="RS"?"--rs":"--accent"),ds=days(),x1=Math.max(...ds);
+  const gom=gs.map(g=>{const bs=birdList().filter(b=>b.geno===g);const pooled=fitGompertz(bs.flatMap(birdPts));const ind=bs.map(birdGomp).filter(Boolean);return {g,pooled,ind}});
+  const ser=[];gom.forEach(r=>{ser.push({pts:ds.map(d=>[d,genoMeans(r.g,d)]),color:colOf(r.g),dots:1,wd:0.01});if(r.pooled)ser.push({pts:gompCurve(r.pooled,0,x1),color:colOf(r.g),wd:2.2})});
+  const ms=(arr,k,dg)=>{const a=arr.map(f=>f[k]);return a.length?`${fmt(mean(a),dg)} ± ${fmt(sd(a),dg)}`:"—"};
+  const cal=ST.config.calib;
+  const ar=gs.map(g=>({g,pairs:areaPairs(g)})).map(r=>({...r,fit:fitArea(r.pairs)}));
+  const all=fitArea(areaPairs(null));
+  const amax=Math.max(1,...ar.flatMap(r=>r.pairs.map(p=>p.a)));
+  return `<section class="stack">
+    <h2>Analiz</h2>
+    <div class="card stack"><h3>Büyüme eğrisi (Gompertz)</h3>
+      <p class="small muted">W(t) = A · exp(−exp(−k · (t − ti))). A asimptotik ağırlık, k büyüme hızı sabiti, ti büküm noktası yaşı; büküm noktasındaki ağırlık A/e, maksimum büyüme hızı A·k/e'dir. Her bireye en az 5 tartımla ayrı eğri uydurulur.</p>
+      ${ser.some(s=>s.pts.some(p=>p[1]!=null))?lineChart({series:ser})+`<div class="legend">${gs.map(g=>`<span><i style="border-color:${colOf(g)}"></i>${esc(gname(g))}: noktalar günlük ortalama, çizgi Gompertz</span>`).join("")}</div>`:`<div class="empty">Tartımlar girildikçe eğriler burada çizilecek.</div>`}
+      <div class="tablewrap"><table class="t"><thead><tr><th>Genotip</th><th>Uydurma</th><th class="n">n</th><th class="n">A (g)</th><th class="n">k (1/gün)</th><th class="n">ti (gün)</th><th class="n">Wi (g)</th><th class="n">Maks. hız (g/gün)</th><th class="n">R²</th></tr></thead><tbody>
+      ${gom.map(r=>`<tr><td><b>${esc(gname(r.g))}</b></td><td>Tüm tartımlar</td><td class="n">${r.pooled?r.pooled.n:0}</td><td class="n">${r.pooled?fmt(r.pooled.A):"—"}</td><td class="n">${r.pooled?fmt(r.pooled.k,4):"—"}</td><td class="n">${r.pooled?fmt(r.pooled.ti,1):"—"}</td><td class="n">${r.pooled?fmt(r.pooled.Wi):"—"}</td><td class="n">${r.pooled?fmt(r.pooled.MGR,1):"—"}</td><td class="n">${r.pooled?fmt(r.pooled.r2,3):"—"}</td></tr>
+        <tr><td></td><td>Bireylerin ort. ± SS</td><td class="n">${r.ind.length}</td><td class="n">${ms(r.ind,"A",0)}</td><td class="n">${ms(r.ind,"k",4)}</td><td class="n">${ms(r.ind,"ti",1)}</td><td class="n">${ms(r.ind,"Wi",0)}</td><td class="n">${ms(r.ind,"MGR",1)}</td><td class="n">${ms(r.ind,"r2",3)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="ref">Tartımlar 42. günde bittiği için A ve ti eğrinin dışına uzatılarak tahmin edilir; genotipleri karşılaştırırken k, ti ve maksimum büyüme hızını öne çıkar. Birey parametreleri Excel'deki "Gompertz" sayfasında, istatistik testi için hazır.</p>
+    </div>
+    <div class="card stack"><h3>Fotoğraftan ağırlık tahmini</h3>
+      <p class="small muted">Üstten fotoğrafta bireyin kapladığı alan (cm²) ölçülür ve ln(ağırlık) = a + b · ln(alan) modeli genotip başına kurulur (Küçüktopçu ve ark. 2025). Fotoğraflar hep aynı yükseklikten çekilmelidir.</p>
+      <div class="row" style="align-items:flex-end;gap:12px"><label class="f" style="min-width:260px"><span>Bireyi fotoğraftan ayırma yöntemi</span><select class="i" id="segM" ${ST.canWrite?"":"disabled"}><option value="dl" ${(ST.config.segMethod||"dl")==="dl"?"selected":""}>Derin öğrenme (DeepLab v3)</option><option value="otsu" ${ST.config.segMethod==="otsu"?"selected":""}>Klasik (Otsu eşikleme)</option></select></label>
+        <span class="small muted" style="flex:1;min-width:220px">${(()=>{const c={dl:0,otsu:0};birdList().forEach(b=>Object.values(b.weeks||{}).forEach(w=>{if(w.segm)c[w.segm]=(c[w.segm]||0)+1}));return c.dl||c.otsu?`Ölçülmüş fotoğraflar: ${c.dl} derin öğrenme, ${c.otsu} klasik.`:"DeepLab v3, piksel düzeyinde nesne ayıran bir evrişimli sinir ağıdır; telefonda çalışır, fotoğraf dışarı gönderilmez."})()}</span></div>
+      <div class="row"><span class="pill ${cal?.pxPerCm?"ok":"warn"}">${cal?.pxPerCm?`Kalibrasyon: ${fmt(num(cal.pxPerCm),1)} piksel/cm · ${esc(trDate(cal.date))}`:"Kalibrasyon yapılmadı"}</span>
+        <button class="btn" id="calBtn">Kalibrasyon fotoğrafı çek</button><button class="btn" id="recBtn" ${cal?.pxPerCm?"":"disabled"}>Kayıtlı fotoğraflardan alanı hesapla</button></div>
+      <p class="ref">Kalibrasyon: telefon tutucuyu ayarladıktan sonra kabın içine cetvel ya da 5 × 5 cm kare koyup bir fotoğraf çek ve iki noktaya dokun. Telefonun yüksekliği değişirse kalibrasyonu yenile.</p>
+      ${ar.some(r=>r.pairs.length)?scatterChart({groups:ar.map(r=>({pts:r.pairs.map(p=>[p.a,p.y]),color:colOf(r.g),curve:r.fit?Array.from({length:60},(_,i)=>{const a=amax*(i+1)/60;return [a,Math.exp(r.fit.a+r.fit.b*Math.log(a))]}):null})),xLabel:"alan (cm²)",yLabel:"ağırlık (g)"})+`<div class="legend">${gs.map(g=>`<span><i style="border-color:${colOf(g)}"></i>${esc(gname(g))}</span>`).join("")}</div>`:`<div class="empty">Alanı ölçülmüş ve tartılmış fotoğraf yok. Kalibrasyondan sonra çekilen üstten fotoğrafların alanı otomatik ölçülür.</div>`}
+      <div class="tablewrap"><table class="t"><thead><tr><th>Model</th><th class="n">n (birey)</th><th class="n">a</th><th class="n">b</th><th class="n">R²</th><th class="n">RMSE (g)</th><th class="n">MAPE (%)</th><th class="n">Çapraz doğrulama MAPE (%)</th></tr></thead><tbody>
+      ${[...ar.map(r=>[gname(r.g),r.fit]),["Tüm bireyler",all]].map(([nm,f])=>`<tr><td><b>${esc(nm)}</b></td><td class="n">${f?`${f.n} (${f.birds})`:"—"}</td><td class="n">${f?fmt(f.a,3):"—"}</td><td class="n">${f?fmt(f.b,3):"—"}</td><td class="n">${f?fmt(f.r2,3):"—"}</td><td class="n">${f?fmt(f.rmse,0):"—"}</td><td class="n">${f?fmt(f.mape,1):"—"}</td><td class="n">${f&&f.cvMape!=null?fmt(f.cvMape,1):"—"}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="ref">Çapraz doğrulamada bireyler 5 gruba ayrılır; model, test grubundaki bireyleri hiç görmeden kurulur. Genotip modellerinin b eğimleri belirgin farklıysa, tek ortak model diğer genotipte ağırlığı sistematik olarak kaydırır; yan makalenin ana sorusu budur.</p>
+    </div>
+  </section>`;
+}
+BIND.analiz=()=>{$("#calBtn").onclick=calibDlg;$("#recBtn").onclick=recomputeAreas;const sm=$("#segM");if(sm)sm.onchange=async()=>{if(await Store.patch("config/main",{segMethod:sm.value}))toast(sm.value==="dl"?"Derin öğrenme seçildi; alanları yeniden hesaplayabilirsin":"Klasik yöntem seçildi")}};
+
+/* ============ ÇİZİMLER ============ */
+function heroSVG(cls="hero",h=210){
+  const W=420,x0=40,x1=W-40,y0=h-40,y1=34,ds=[0,7,14,21,28,35,42];
+  const f=t=>Math.exp(-Math.exp(-0.11*(t-26))),f0=f(0),f42=f(42);
+  const X=t=>x0+(x1-x0)*t/42,Y=t=>y0-(y0-y1)*(f(t)-f0)/(f42-f0);
+  let d="";for(let t=0;t<=42;t++)d+=(t?"L":"M")+X(t).toFixed(1)+","+Y(t).toFixed(1);
+  const grid=ds.map(t=>`<path d="M${X(t).toFixed(1)} ${y1-12}V${y0}"/>`).join("")+[0,1,2,3].map(i=>`<path d="M${x0} ${(y0-(y0-y1)*i/3).toFixed(1)}H${x1}"/>`).join("");
+  /* yarı saydam renk geçişi yok: tarayıcının PDF'e kaydetmesinde ve baskıda renkler bozulmasın */
+  return `<svg class="${cls}" viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Bireysel büyüme eğrisi">
+  <rect width="${W}" height="${h}" fill="#24483e"/>
+  <g stroke="#fff" stroke-opacity=".08" stroke-width="1">${grid}</g>
+  <path d="${d}L${X(42)},${y0}L${X(0)},${y0}Z" fill="#ffffff" fill-opacity=".07"/>
+  <path class="curve" d="${d}" pathLength="1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  ${ds.slice(0,-1).map(t=>`<circle cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="3.4" fill="#24483e" stroke="#fff" stroke-width="1.6"/>`).join("")}
+  <circle cx="${X(42).toFixed(1)}" cy="${Y(42).toFixed(1)}" r="10" fill="#e9c46a" fill-opacity=".22"/><circle cx="${X(42).toFixed(1)}" cy="${Y(42).toFixed(1)}" r="5" fill="#e9c46a"/>
+  <g fill="#fff" fill-opacity=".55" font-family="JetBrains Mono, monospace" font-size="9.5">${ds.map(t=>`<text x="${X(t).toFixed(1)}" y="${y0+16}" text-anchor="middle">${t}</text>`).join("")}<text x="${x1}" y="${y0+29}" text-anchor="end" fill-opacity=".4">gün</text></g>
+  </svg>`;
+}
+
+/* ============ GİRİŞ EKRANI ============ */
+function viewGate(){
+  const w=ST.want?.id;
+  return `<section class="gate"><div class="gate-card">
+    ${heroSVG()}
+    <div class="logo">Kümes<span style="color:var(--accent)">Takip</span></div>
+    <p class="muted" style="margin:0">Bireysel kanatlı takip</p>
+    ${w?(/^K\d{1,3}$/.test(w)&&!ST.birds[w]?`<p style="margin:0">Okutulan: <b>Kümes ${esc(w.slice(1))}</b></p>`:`<p style="margin:0">Okutulan birey: <span class="tag ${esc(ST.birds[w]?.geno||"")}">${esc(w)}${pk(ST.birds[w])}</span></p>`):""}
+    <button class="btn primary big" id="gVisitor">Ziyaretçi olarak gir</button>
+    <button class="btn big" id="gUser">Kullanıcı olarak gir</button>
+    <form id="gForm" class="stack" hidden autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="${esc(OWNER_EMAIL)}" hidden>
+      <label class="f"><span>Şifre</span><input class="i" type="password" id="gPw" name="password" inputmode="numeric" autocomplete="current-password" required></label>
+      <button class="btn primary">Giriş yap</button>
+      <p class="small" id="gErr" style="color:var(--bad);margin:0" role="alert"></p>
+      <button type="button" class="btn ghost" id="gFirst">İlk kez mi giriyorsun? Şifreni belirle</button>
+    </form>
+    <form id="gSet" class="stack" hidden autocomplete="on">
+      <input type="text" name="username" autocomplete="username" value="${esc(OWNER_EMAIL)}" hidden>
+      <p class="small muted" style="margin:0">Bu adım yalnızca bir kez yapılır. Belirlediğin şifre bu sayfanın kodunda saklanmaz.</p>
+      <label class="f"><span>Yeni şifre (en az 6 karakter)</span><input class="i" type="password" id="gNew1" inputmode="numeric" autocomplete="new-password" minlength="6" required></label>
+      <label class="f"><span>Yeni şifre (tekrar)</span><input class="i" type="password" id="gNew2" inputmode="numeric" autocomplete="new-password" minlength="6" required></label>
+      <button class="btn primary">Şifreyi kaydet ve gir</button>
+      <p class="small" id="gSetErr" style="color:var(--bad);margin:0" role="alert"></p>
+    </form>
+    ${ST.mode==="local"?`<p class="ref">Veritabanı bağlantısı kurulmadı; bu cihazdaki kayıtlar gösterilir.</p>`:""}
+  </div></section>`;
+}
+function bindGate(){
+  $("#gVisitor").onclick=()=>{ST.role="visitor";ST.canWrite=false;if(ST.want&&ST.loaded)tryWanted();else render()};
+  $("#gUser").onclick=()=>{
+    if(ST.session||!sb||((!navigator.onLine||ST.offline)&&ls("pt_owner"))){ST.role="owner";ST.canWrite=true;Store.flush();if(ST.want&&ST.loaded)tryWanted();else render();return}
+    $("#gForm").hidden=false;$("#gUser").hidden=true;$("#gPw").focus();
+  };
+  $("#gForm").onsubmit=async e=>{
+    e.preventDefault();const btn=e.submitter||$("#gForm button");btn.disabled=true;$("#gErr").textContent="";
+    const ok=await login($("#gPw").value).catch(()=>false);
+    btn.disabled=false;
+    if(!ok){$("#gErr").textContent="Şifre yanlış. İlk kez giriyorsan önce aşağıdaki \"Şifreni belirle\" bağlantısına bas.";$("#gPw").value="";$("#gPw").focus();return}
+    if(ST.want&&ST.loaded)tryWanted();else render();
+  };
+  $("#gFirst").onclick=()=>{$("#gForm").hidden=true;$("#gSet").hidden=false;$("#gNew1").focus()};
+  $("#gSet").onsubmit=async e=>{
+    e.preventDefault();const a=$("#gNew1").value,b=$("#gNew2").value,err=$("#gSetErr");err.textContent="";
+    if(a.length<6){err.textContent="Şifre en az 6 karakter olmalı.";return}
+    if(a!==b){err.textContent="İki şifre aynı değil.";return}
+    if(!sb){ST.role="owner";ST.canWrite=true;render();return}
+    const btn=e.submitter||$("#gSet button");btn.disabled=true;
+    const {data,error}=await sb.auth.signUp({email:OWNER_EMAIL,password:a});
+    btn.disabled=false;
+    if(error){err.textContent=/already|registered|exists/i.test(error.message)?"Şifre daha önce belirlenmiş; normal giriş ekranını kullan.":/not allowed|disabled/i.test(error.message)?"Şifre belirleme kapatılmış; normal giriş ekranını kullan.":"Kaydedilemedi: "+error.message;return}
+    if(!data.session){err.textContent="Şifre kaydedildi ama giriş açılmadı; normal giriş ekranından dene.";return}
+    ST.session=data.session;ST.role="owner";ST.canWrite=true;toast("Şifre kaydedildi");
+    if(ST.want&&ST.loaded)tryWanted();else render();
+  };
+}
+
+/* ============ ZİYARETÇİ ============ */
+const lastPhoto=b=>{const ds=days().slice().reverse();for(const d of ds){const t=b.weeks?.["d"+d]?.top;if(t)return t}return null};
+const lastW=b=>{const ds=days().slice().reverse();for(const d of ds){const w=wOf(b,d);if(w!=null)return [d,w]}return null};
+function viewVisitorList(){
+  const q=normId(ST.vq||"");let l=birdList();if(q)l=l.filter(b=>b.id.includes(q));
+  if(!birdList().length)return `<section class="stack">${heroSVG("hero-band",150)}<div class="empty">${ST.loaded?"Henüz kayıtlı birey yok. Deneme başlayınca bireyler ve fotoğrafları burada görünecek.":"Kayıtlar yükleniyor…"}</div></section>`;
+  return `<section class="stack">
+    ${heroSVG("hero-band",150)}
+    <h2>Bireyler</h2>
+    <form class="row" id="vForm"><input class="i mono" id="vq" placeholder="Kimlik ara, örnek: AT017" value="${esc(ST.vq||"")}" autocapitalize="characters" style="flex:1;min-width:160px"><button class="btn primary">Aç</button></form>
+    <div class="vlist">${l.slice(0,300).map((b,i)=>{const p=lastPhoto(b),lw=lastW(b);return `<button class="vcard" data-open="${esc(b.id)}" style="animation-delay:${Math.min(i,8)*30}ms"><div class="ph">${p?imgTag(p,b.id):"fotoğraf yok"}</div><span class="tag ${esc(b.geno)}" style="align-self:flex-start">${esc(b.id)}${pk(b)}</span><span class="small">${esc(gname(b.geno))} · Kümes ${esc(b.pen)}</span><span class="small muted">${lw?`${lw[0]}. gün: ${fmt(lw[1])} g`:"tartım yok"}</span></button>`}).join("")}</div>
+  </section>`;
+}
+function bindVisitorList(){
+  const f=$("#vForm");if(!f)return;
+  f.onsubmit=e=>{e.preventDefault();const v=$("#vq").value;if(ST.birds[normId(v)])openBird(v);else{ST.vq=v;render()}};
+  $("#vq").oninput=e=>{ST.vq=e.target.value;clearTimeout(bindVisitorList.t);bindVisitorList.t=setTimeout(()=>{const pos=e.target.selectionStart;render();const q=$("#vq");if(q){q.focus();q.setSelectionRange(pos,pos)}},250)};
+  document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open));
+}
+function viewVisitorBird(b){
+  const ds=days(),ex=FON("weekly"),g=b.geno,st=b.status||"aktif";
+  const col=cssv(g==="AT"?"--at":g==="RS"?"--rs":"--accent"),mut=cssv("--muted");
+  const rec=ds.filter(d=>{const w=b.weeks?.["d"+d];return w&&(num(w.w)!=null||w.top||w.side)});
+  const items=rec.map((d,i)=>{
+    const w=b.weeks["d"+d],cw=num(w.w),pi=ds.indexOf(d),pd=pi>0?ds[pi-1]:null,pw=pd!=null?wOf(b,pd):null;
+    const pen=mean(penBirds(b.pen).map(x=>wOf(x,d)));
+    const rows=[];
+    if(cw!=null)rows.push(["Canlı ağırlık",fmt(cw)+" g"]);
+    if(cw!=null&&pw!=null)rows.push(["Önceki tartımdan",`<span class="gain">+${fmt(cw-pw)} g</span> (${fmt((cw-pw)/(d-pd),1)} g/gün)`]);
+    if(cw!=null&&pen)rows.push(["Kümes ortalaması",fmt(pen)+" g"]);
+    ex.forEach(m=>{const v=w[m.k];if(v!==undefined&&v!==""&&v!=null)rows.push([flabel(m),esc(v)])});
+    return `<article class="wk" style="animation-delay:${Math.min(i,6)*60}ms">
+      <a class="wk-photo" ${w.top?`href="${esc(photoSrc(w.top))}" target="_blank" rel="noopener"`:""}>${w.top?imgTag(w.top,b.id+" "+d+". gün"):"fotoğraf yok"}</a>
+      <div class="stack" style="gap:8px"><div><div class="wk-day">${d}. gün</div><div class="small muted">${esc(trDate(w.date))}</div></div>
+        <dl class="kv">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${r[1]}</dd>`).join("")}</dl>
+        ${w.side?`<a class="wk-side" href="${esc(photoSrc(w.side))}" target="_blank" rel="noopener">${imgTag(w.side,"yandan")}</a>`:""}
+      </div></article>`}).join("");
+  const ws=ds.map(d=>[d,wOf(b,d)]).filter(x=>x[1]!=null);
+  const first=ws[0],last=ws[ws.length-1];
+  const own=ds.map(x=>[x,wOf(b,x)]),pm=ds.map(x=>[x,mean(penBirds(b.pen).map(y=>wOf(y,x)))]);
+  const pl=last?mean(penBirds(b.pen).map(x=>wOf(x,last[0]))):null;
+  const k=[];
+  if(first)k.push([`Başlangıç (${first[0]}. gün)`,fmt(first[1])+" g"]);
+  if(last&&last!==first)k.push([`Son tartım (${last[0]}. gün)`,fmt(last[1])+" g"]);
+  if(first&&last&&last!==first){k.push(["Toplam artış",fmt(last[1]-first[1])+" g"]);k.push(["Ortalama günlük artış",fmt((last[1]-first[1])/(last[0]-first[0]),1)+" g/gün"])}
+  if(last&&pl)k.push(["Kümes ortalamasına göre",(last[1]>=pl?"+":"")+fmt((last[1]/pl-1)*100,1)+" %"]);
+  return `<div class="row"><button class="btn ghost" id="back">← ${ST.curPen?"Kümes "+ST.curPen:"Tüm bireyler"}</button></div>
+  <section class="card stack"><div class="row" style="gap:10px"><span class="tag xl ${esc(g)}">${esc(b.id)}</span>${penBig(b)}</div>
+    <div class="row small"><b>${esc(gname(g))}</b><span>Kümes ${esc(b.pen)}</span><span>Cinsiyet: ${esc(b.sex||"belirsiz")}</span><span class="pill ${st==="aktif"?"ok":st==="öldü"?"bad":""}">${esc(st)}</span></div></section>
+  ${rec.length?`<div class="timeline">${items}</div>`:`<div class="empty">Bu birey için henüz tartım ya da fotoğraf girilmedi.</div>`}
+  <section class="card stack"><h3>Genel bilgiler</h3>
+    ${k.length?`<div class="kpis">${k.map(x=>`<div class="kpi"><div class="v">${esc(x[1])}</div><div class="l">${esc(x[0])}</div></div>`).join("")}</div>`:""}
+    ${ws.length>1?lineChart({series:[{pts:pm,color:mut,dash:"6 4"},{pts:own,color:col,dots:1,wd:2.5}]})+`<div class="legend"><span><i style="border-color:${col}"></i>${esc(b.id)}</span><span><i style="border-color:${mut};border-top-style:dashed"></i>Kümes ${esc(b.pen)} ortalaması</span></div>`:""}
+  </section>
+  ${roSections(b)}`;
+}
+function viewVisitorPen(p){
+  const bs=penBirds(p),g=penGeno(p),st=penStats(p),last=[...st].reverse().find(r=>r.n),cf=[...st].reverse().find(r=>r.cfcr!=null);
+  const colOf=x=>cssv(x==="AT"?"--at":x==="RS"?"--rs":"--accent"),mut=cssv("--muted"),gs=Object.keys(G()),ds=days();
+  const alive=bs.filter(b=>(b.status||"aktif")==="aktif"||b.status==="kesildi").length,dead=bs.filter(b=>b.status==="öldü").length;
+  const series=[...gs.filter(x=>x!==g).map(x=>({pts:ds.map(d=>[d,genoMeans(x,d)]),color:colOf(x),dash:"6 4",wd:1.6})),{pts:ds.map(d=>[d,genoMeans(g,d)]),color:mut,dash:"2 4",wd:1.6},{pts:st.map(r=>[r.d,r.mean]),color:colOf(g),dots:1,wd:2.6}];
+  const k=[["Genotip",gname(g)||"—"],["Birey",`${alive} canlı${dead?` · ${dead} ölü`:""}`]];
+  if(last){k.push([`Ortalama ağırlık (${last.d}. gün)`,fmt(last.mean)+" g"]);if(last.cv!=null)k.push(["Homojenlik (CV)","%"+fmt(last.cv,1)])}
+  if(cf)k.push([`Yemden yararlanma (FCR, ${cf.d}. gün)`,fmt(cf.cfcr,2)]);
+  return `<div class="row"><button class="btn ghost" id="back">← Tüm bireyler</button></div>
+  ${heroSVG("hero-band",150)}
+  <section class="card stack"><h2>Kümes ${p}</h2>
+    <div class="kpis">${k.map(x=>`<div class="kpi"><div class="v" style="font-size:1.25rem">${esc(x[1])}</div><div class="l">${esc(x[0])}</div></div>`).join("")}</div>
+    ${last?lineChart({series})+`<div class="legend"><span><i style="border-color:${colOf(g)}"></i>Kümes ${p}</span><span><i style="border-color:${mut};border-top-style:dotted"></i>Tüm ${esc(gname(g))} ortalaması</span>${gs.filter(x=>x!==g).map(x=>`<span><i style="border-color:${colOf(x)};border-top-style:dashed"></i>${esc(gname(x))} ortalaması</span>`).join("")}</div>`:`<p class="muted">Bu kümeste henüz tartım yapılmadı.</p>`}
+  </section>
+  <h3>Kümesteki bireyler</h3>
+  <div class="vlist">${bs.map((b,i)=>{const ph=lastPhoto(b),lw=lastW(b);return `<button class="vcard" data-open="${esc(b.id)}" style="animation-delay:${Math.min(i,8)*30}ms"><div class="ph">${ph?imgTag(ph,b.id):"fotoğraf yok"}</div><span class="tag ${esc(b.geno)}" style="align-self:flex-start">${esc(b.id)}${pk(b)}</span><span class="small muted">${lw?`${lw[0]}. gün: ${fmt(lw[1])} g`:"tartım yok"}</span></button>`}).join("")||`<div class="empty">Bu kümese henüz birey atanmadı.</div>`}</div>`;
+}
+function bindVisitorPen(){$("#back").onclick=()=>{ST.curPen=null;render();window.scrollTo(0,0)};document.querySelectorAll("[data-open]").forEach(x=>x.onclick=()=>openBird(x.dataset.open))}
+function bindVisitorBird(){$("#back").onclick=()=>{ST.cur=null;render();window.scrollTo(0,0)}}
+
+/* ============ örnek veri (yalnızca bellekte) ============ */
+function demoPhoto(ref){
+  const [,id,d]=ref.split(":");const b=ST.birds[id];if(!b)return "";const w=wOf(b,Number(d))||50;const s=Math.sqrt(w/3200);
+  const rx=Math.round(18+70*s),ry=Math.round(13+46*s),col=b.geno==="AT"?"#c9a25a":"#f2efe6";
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150"><rect width="200" height="150" fill="#2c6e9e"/><rect x="8" y="8" width="22" height="22" fill="#fff"/><rect x="12" y="12" width="14" height="14" fill="#000"/><ellipse cx="100" cy="78" rx="${rx}" ry="${ry}" fill="${col}"/><circle cx="${100+rx*0.95}" cy="74" r="${Math.round(6+12*s)}" fill="${col}"/><text x="8" y="142" font-family="sans-serif" font-size="11" fill="#fff">${id} · ${d}. gün</text></svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(svg);
+}
+function exitDemo(){ST.canWrite=ST._prevMode==="local"||!!ST.session;ST.mode=ST._prevMode;ST.birds=ST._prev.birds;ST.pens=ST._prev.pens;ST.config=ST._prev.config;ST.rna=ST._prev.rna;DEG=null;setView("okut")}
+function loadDemo(){
+  if(ST.mode!=="demo"){ST._prev={birds:ST.birds,pens:ST.pens,config:ST.config,rna:ST.rna};ST._prevMode=ST.mode}
+  const rnd=(()=>{let s=42;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
+  const gauss=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return u-3};
+  const curve={RS:[42,195,540,1080,1750,2450,3150],AT:[40,165,440,880,1420,2050,2760]};
+  const birds={},pens={},ds=DAYS_DEFAULT,start=new Date();start.setDate(start.getDate()-42);
+  const iso=d=>{const x=new Date(start);x.setDate(x.getDate()+d);return x.toISOString().slice(0,10)};
+  [["RS",[1,2,3]],["AT",[4,5,6]]].forEach(([g,ps])=>{let k=0;ps.forEach(p=>{for(let i=0;i<40;i++){k++;const id=g+String(k).padStart(3,"0");const sex=rnd()<0.5?"erkek":"dişi";const f=1+gauss()*0.06+(sex==="erkek"?0.05:-0.05);
+    const b={id,geno:g,pen:p,sex,status:"aktif",wing:String(1000+(g==="RS"?0:200)+k),weeks:{}};
+    const dieAt=rnd()<0.035?ds[1+Math.floor(rnd()*5)]:null;
+    ds.forEach((d,j)=>{if(dieAt!=null&&d>=dieAt)return;const w=Math.round(curve[g][j]*f*(1+gauss()*0.015));
+      const wk={w:String(w),area:String(Math.round(0.95*Math.pow(w,(g==="RS"?0.70:0.73))*(1+gauss()*0.04)*10)/10),date:iso(d),band:d===14?"Değiştirildi":"Uygun",top:"demo:"+id+":"+d,shankLen:String(Math.round((22+d*1.6)*(g==="RS"?1.05:1))),shankDia:(4.5+d*0.22*(g==="RS"?1.1:1)).toFixed(1),backLen:(5+d*0.33).toFixed(1),backWid:(3+d*0.2*(g==="RS"?1.12:1)).toFixed(1)};
+      if(d>=28){wk.gait=String(Math.min(5,Math.max(0,Math.round((g==="RS"?1.4:0.7)+gauss()*0.8))));wk.fpd=String(Math.min(4,Math.max(0,Math.round((g==="RS"?1:0.5)+gauss()*0.7))));wk.hock=String(Math.max(0,Math.round(0.3+gauss()*0.5)))}
+      b.weeks["d"+d]=wk});
+    if(dieAt!=null){b.status="öldü";b.deathDay=dieAt-1-Math.floor(rnd()*5);b.deathW=Math.round(curve[g][ds.indexOf(dieAt)-1]*f*1.1)}
+    else if(i<10){const fw=Math.round(num(b.weeks.d42.w)*0.97),hc=Math.round(fw*(g==="RS"?0.735:0.715)*(1+gauss()*0.01)),pm=Math.round(hc*(g==="RS"?0.245:0.215)*(1+gauss()*0.04));
+      b.status="kesildi";b.slaughter={date:iso(42),fastedW:String(fw),hotCarc:String(hc),pmaj:String(pm),pmin:String(Math.round(pm*0.21)),thighR:String(Math.round(hc*0.15)),thighL:String(Math.round(hc*0.15)),abdFat:String(Math.round(fw*(g==="RS"?0.015:0.019)))};
+      const d1=25+rnd()*4;b.meat={ph15:(6.3+gauss()*0.08).toFixed(2),phu:((g==="RS"?5.95:5.85)+gauss()*0.06).toFixed(2),L:((g==="RS"?55:52)+gauss()*1.5).toFixed(1),a:(2.5+gauss()*0.6).toFixed(1),b:(11+gauss()*1.2).toFixed(1),dm1:d1.toFixed(2),dm2:(d1*(1-((g==="RS"?0.02:0.015)+rnd()*0.008))).toFixed(2),ws:String(g==="RS"?[0,0.5,1,1,1.5][Math.floor(rnd()*5)]:[0,0,0.5,1][Math.floor(rnd()*4)]),wb:String(g==="RS"?[0,1,1,2][Math.floor(rnd()*4)]:[0,0,1][Math.floor(rnd()*3)])};
+    }
+    birds[id]=b}})});
+  for(let p=1;p<=6;p++){const g=p<=3?"RS":"AT",weeks={};const fc={RS:[0,1.0,1.25,1.45,1.6,1.72,1.82],AT:[0,1.05,1.32,1.55,1.72,1.86,1.98]}[g];
+    ds.forEach((d,j)=>{if(!j)return;const ms=Object.values(birds).filter(b=>b.pen===p);const m1=mean(ms.map(b=>wOf(b,d))),m0=mean(ms.map(b=>wOf(b,ds[j-1])));const gain=(m1-m0)*ms.filter(b=>wOf(b,d)!=null).length/1000;weeks["d"+d]={feed:(gain*fc[j]*1.02+0.4).toFixed(1),left:"0.4",temp:String(33-j*2),rh:String(55+j)}});
+    pens["B"+p]={pen:p,geno:g,weeks}}
+  ST.mode="demo";ST.birds=birds;ST.pens=pens;ST.config=deepMerge(clone(CONFIG_DEFAULT),{startDate:iso(0),trial:"ÖRNEK · Anadolu-T × Ross 308",calib:{pxPerCm:20,longSide:1600,date:iso(0)}});ST.rna={};DEG=null;ST.loaded=true;
+  if(!ST.role){ST.role="owner"}ST.canWrite=true;
+  toast("Örnek veri yüklendi");setView("okut");
+}
+
+/* ============ kurulum ve çevrimdışı ============ */
+let installEvt=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(ST.view==="ayar")softRender()});
+if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/pilictakip/sw.js").catch(()=>{});
+
+/* ============ başlat ============ */
+readHash();
+render();
+Store.init().then(()=>{readHash();tryWanted()}).catch(e=>{console.error(e);ST.mode="local";ST.loaded=true;render()});
+</script>
+<script src="/pilictakip/deneme/istasyon.js"></script>
+</body>
+</html>
