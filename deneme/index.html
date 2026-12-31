@@ -59,7 +59,7 @@ button{cursor:pointer}
 
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;gap:12px;padding-block:10px;border-bottom:1px solid var(--line)}
 .brand{font-family:var(--brand);font-weight:700;font-size:1.2rem;letter-spacing:-.02em;display:flex;align-items:center;gap:9px}
-.brand .mark{width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:#1f6b4f url("icons/icon-192.png") center/cover;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.brand .mark{width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:#1f6b4f url("/pilictakip/icons/icon-192.png") center/cover;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .brand b{color:var(--accent);font-weight:700}
 .trial{flex:1;min-width:0;color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;padding:3px 10px;border-radius:999px;background:var(--sunk);color:var(--muted);white-space:nowrap}
@@ -1399,7 +1399,7 @@ async function penPosterPDF(){
   toast("Afişler hazırlanıyor…",8000);await loadScript(LIB.pdf);try{await document.fonts.ready}catch(e){}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});const W=1240,H=1754,BAND=470;
   const hero=await svgImage(heroSVG("hero",Math.round(420*BAND/W)),W,BAND).catch(()=>null);
-  const icon=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src="icons/icon-192.png"});
+  const icon=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src="/pilictakip/icons/icon-192.png"});
   const F="'Public Sans', system-ui, sans-serif",D="'Bricolage Grotesque', 'Public Sans', sans-serif";
   let first=true;
   for(const p of penIds()){
@@ -1878,6 +1878,6 @@ readHash();
 render();
 Store.init().then(()=>{readHash();tryWanted()}).catch(e=>{console.error(e);ST.mode="local";ST.loaded=true;render()});
 </script>
-<script src="/pilictakip/deneme/istasyon.js"></script>
+<script src="/pilictakip/deneme/istasyon.js?v=2"></script>
 </body>
 </html>
